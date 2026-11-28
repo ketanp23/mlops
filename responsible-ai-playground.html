@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Responsible AI, Ethics &amp; Bias Playground</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --ink:#1d1f24; --muted:#5d636e; --line:#e3dfd6;
+  --accent:#4338ca; --accent-soft:#eef0ff;
+  --good:#15803d; --good-soft:#e7f6ec; --bad:#b42318; --bad-soft:#fdecea; --warn:#b45309; --warn-soft:#fff4e0;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font:13.5px var(--mono);background:#efece5;padding:1px 5px;border-radius:5px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header.hero{padding:52px 0 28px}
+.badge{display:inline-block;background:var(--ink);color:#fff;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.session{display:inline-block;margin-left:10px;color:var(--muted);font:600 13px var(--sans);letter-spacing:.04em}
+h1{font:700 clamp(30px,5.4vw,52px)/1.1 var(--serif);margin:18px 0 14px;letter-spacing:-.01em}
+h2{font:700 clamp(23px,3.4vw,33px)/1.2 var(--serif);margin:6px 0 12px}
+h3{font:700 18px/1.3 var(--sans);margin:20px 0 8px}
+.lead{font-size:18px;color:#373b44;max-width:740px}
+.eyebrow{font:700 12px var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.muted{color:var(--muted)} .small{font-size:14px}
+section{padding:46px 0;border-top:1px solid var(--line)}
+.plain{background:#fffbea;border:1px solid #f1e2a6;border-radius:12px;padding:12px 16px;margin:12px 0 18px;font-size:15.5px}
+.plain b:first-child{font:700 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8a6d00;display:block;margin-bottom:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.log{background:#14161b;color:#d7dae0;border-radius:14px;padding:18px 20px;font:13px/1.75 var(--mono);overflow-x:auto;margin-top:24px;white-space:nowrap}
+.log .h{color:#f2c46d}.log .r{color:#ff8a80}.log .g{color:#8ee3a1}.log .b{color:#9fb7ff}.log .d{color:#7d838f}
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,245,240,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;position:relative}
+.pct{font:700 13px var(--mono);min-width:100px;flex:none}
+.bar{height:3px;background:var(--accent);width:0;position:absolute;left:0;bottom:-1px}
+.toclinks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.toclinks::-webkit-scrollbar{display:none}
+.toclinks a{white-space:nowrap;text-decoration:none;color:var(--muted);font:600 12.5px var(--sans);padding:5px 9px;border-radius:999px;border:1px solid transparent}
+.toclinks a:hover,.toclinks a.on{color:var(--ink);border-color:var(--line);background:#fff}
+button,.btn{font:600 14px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;transition:.15s;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:#bdb7aa}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pcard{cursor:pointer;text-align:left;padding:15px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:400}
+.pcard b{display:block;font-size:16px;margin-bottom:2px}
+.pcard.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:#fff;color:var(--ink)}
+.detail{margin-top:14px;background:var(--accent-soft);border-radius:12px;padding:16px 18px;border-left:4px solid var(--accent)}
+.pipe{display:flex;gap:6px;flex-wrap:wrap}
+.pipe button{flex:1 1 140px;text-align:left;padding:12px}
+.pipe button small{display:block;font:600 11px var(--mono);color:var(--muted)}
+.pipe button.on small{color:#c9ccd3}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.metric .v{font:700 22px var(--mono)}
+.metric .l{font-size:13px;color:var(--muted)}
+.metric .e{font-size:12.5px;color:var(--muted);margin-top:4px}
+.pill{display:inline-block;font:700 11.5px var(--mono);padding:3px 8px;border-radius:999px;background:#efece5;color:var(--ink)}
+.pill.ok{background:var(--good-soft);color:var(--good)} .pill.no{background:var(--bad-soft);color:var(--bad)} .pill.mid{background:var(--warn-soft);color:var(--warn)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+label.sl{display:block;font:600 13.5px var(--sans);margin-top:10px}
+/* case library */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{padding:6px 11px;font-size:13px;border-radius:999px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ccard{text-align:left;padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);font-weight:400;display:flex;flex-direction:column;gap:4px;min-height:128px}
+.ccard .sec{font:700 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.ccard b{font-size:15px;line-height:1.3}
+.ccard span.m{font-size:12.5px;color:var(--muted)}
+.ccard.on{box-shadow:0 0 0 3px var(--c);background:#fff;color:var(--ink);border-color:var(--c)}
+.case{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;margin-top:18px}
+.case-head{padding:20px 22px 16px;color:#fff;background:var(--c)}
+.case-head .eyebrow{color:rgba(255,255,255,.88)}
+.case-head h2{color:#fff;margin:4px 0 6px}
+.case-head p{margin:0;opacity:.95;max-width:780px}
+.case-body{padding:20px 22px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}}
+.fact{background:var(--bg);border-radius:10px;padding:9px 12px}
+.fact .k{font:700 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fact .val{font-weight:600;font-size:14px;line-height:1.35}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 12px;color:var(--muted);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--c,var(--ink));background:none}
+.tabpane{display:none}.tabpane.on{display:block}
+.sim{background:var(--bg);border-radius:12px;padding:16px}
+.choice{display:block;width:100%;text-align:left;margin-top:8px;font-weight:500}
+.fb{margin-top:10px;padding:12px 14px;border-radius:10px;display:none;font-size:15px}
+.fb.show{display:block}
+.fb.good{background:var(--good-soft);border-left:4px solid var(--good)}
+.fb.bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.fb.mid{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.hbar{display:grid;grid-template-columns:190px 1fr 64px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.hbar .track{background:#fff;border:1px solid var(--line);border-radius:6px;height:22px;overflow:hidden}
+.hbar .fill{height:100%;transition:width .45s ease;display:block}
+.hbar .num{text-align:right;font:700 13px var(--mono)}
+.hbar .sub{grid-column:2/4;font-size:12.5px;color:var(--muted);margin-top:-6px}
+@media(max-width:560px){.hbar{grid-template-columns:1fr 60px}.hbar .lab{grid-column:1/3;margin-bottom:-6px}.hbar .sub{grid-column:1/3}}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.chk:last-child{border-bottom:none}
+.chk input{margin-top:5px;width:17px;height:17px;accent-color:var(--accent);flex:none}
+ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:4px 0}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.why{background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:12px}
+.fwlink{margin-top:12px;font-size:14px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f1eee7;font-size:13px}
+tr:last-child td{border-bottom:none}
+.tblwrap{overflow-x:auto;border-radius:12px}
+@media(max-width:600px){
+  .tblwrap table,.tblwrap tbody,.tblwrap tr,.tblwrap td{display:block;width:100%}
+  .tblwrap thead{display:none}
+  .tblwrap tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .tblwrap td{border:none;padding:3px 14px}
+}
+.tabs button:hover{border-color:transparent;border-bottom-color:#d6d1c6}
+.tabs button.on:hover{border-bottom-color:var(--c,var(--ink))}
+.filter{width:100%;padding:11px 13px;font:15px var(--sans);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff}
+/* frameworks */
+.fwtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fwpane{display:none}.fwpane.on{display:block}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 4px}
+.pyr div{color:#fff;text-align:center;padding:9px 6px;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;border:3px solid transparent}
+.pyr div.hl{border-color:#1d1f24;transform:scale(1.03)}
+.nist{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.nist{grid-template-columns:repeat(2,1fr)}}
+.nist button{padding:14px 8px;font-size:15px}
+.sutra{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sutra:last-child{border-bottom:none}
+.sutra .n{font:700 18px var(--serif);color:var(--accent);width:24px;flex:none}
+.prog{height:10px;background:#eceae4;border-radius:99px;overflow:hidden;margin:6px 0}
+.prog span{display:block;height:100%;background:var(--good);transition:width .3s}
+.lens{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:760px){.lens{grid-template-columns:repeat(2,1fr)}}
+.lens button{padding:12px 8px;font-size:14px;line-height:1.3}
+.lens button small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.qopt{display:block;width:100%;text-align:left;margin:8px 0;font-weight:500;padding:12px 14px}
+.qopt.right{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
+.qopt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.take{display:flex;gap:14px;align-items:flex-start}
+.take .n{font:700 28px var(--serif);color:var(--accent);line-height:1}
+dl.gloss{display:grid;grid-template-columns:200px 1fr;gap:8px 18px;margin:0}
+dl.gloss dt{font-weight:700} dl.gloss dd{margin:0;color:#373b44}
+@media(max-width:640px){dl.gloss{grid-template-columns:1fr}dl.gloss dd{margin-bottom:8px}}
+footer{padding:30px 0 60px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+footer ol{padding-left:18px} footer li{margin:3px 0}
+svg text{font-family:var(--sans)}
+
+.theme{margin-top:22px;padding-top:6px}
+.theme-h{display:flex;align-items:center;gap:10px}
+.theme-h h3{margin:0;font:700 21px var(--serif)}
+.tdot{width:14px;height:14px;border-radius:4px;background:var(--tc);flex:none}
+.theme .cgrid{border-left:4px solid var(--tc);padding-left:12px}
+.caseView:empty{display:none}
+.case-head{position:relative;padding-right:56px}
+.closeX{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.18);border:none;color:#fff;padding:4px 10px}
+.closeX:hover{background:rgba(255,255,255,.3)}
+ol.disc{padding-left:22px;margin:4px 0} ol.disc li{margin:8px 0;font-size:16px}
+.simtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:760px){.simtabs{grid-template-columns:repeat(2,1fr)}}
+.simtabs button{text-align:left;padding:10px 12px}
+.simtabs button small{display:block;font:600 11px var(--mono);color:var(--muted)}
+.simtabs button.on small{color:#c9ccd3}
+.simpane{display:none}.simpane.on{display:block}
+select.filter{appearance:auto}
+textarea.filter{resize:vertical;font-size:14px;margin-bottom:4px}
+.cbar{display:grid;grid-template-columns:150px 1fr 52px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.ctrack{position:relative;height:18px;background:#fff;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.cmid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#bbb}
+.cfill{position:absolute;top:0;bottom:0;transition:width .3s}
+.cbar .num{text-align:right;font:700 12.5px var(--mono)}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fcfbf8;margin-top:10px;max-height:560px;overflow:auto}
+.mc-h{font:700 11px var(--mono);letter-spacing:.08em;color:var(--accent)}
+.mc-row{padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+.mc-row b{display:block;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="hero">
+  <span class="badge">Playground</span><span class="session">Session 13 · Responsible AI</span>
+  <h1>A model is only as fair as the choices behind it.</h1>
+  <p class="lead">AI now helps decide who gets a loan, a job, extra medical care or a fraud investigation. This page explains, in plain words, how AI becomes unfair, how to measure it, and which frameworks help you prevent it. It includes <b>25 case studies</b> grouped into Bias, Responsible AI and Ethical AI, plus <b>five hands-on simulators</b>.</p>
+  <div class="log" aria-label="Sample model audit log">
+<span class="d"># model-audit.log — credit_risk_v3</span><br>
+<span class="h">[audit 7f3a91c]</span> dataset: loans_2015_2023.csv · rows=1.2M <span class="b">(owner: risk-ds)</span><br>
+<span class="h">[audit 7f3a91c]</span> protected attribute "gender" removed from features <span class="g">✓</span><br>
+<span class="h">[audit 7f3a91c]</span> proxy check: pincode → gender/community  corr=0.71 <span class="r">⚠ HIGH</span><br>
+<span class="h">[audit 7f3a91c]</span> approval_rate  group_A=62.0%  group_B=41.5%<br>
+<span class="h">[audit 7f3a91c]</span> disparate_impact = 0.67 <span class="r">✗ below 0.80</span><br>
+<span class="h">[audit 7f3a91c]</span> status: <span class="r">BLOCKED</span> → fairness review required before deploy <span class="d">(HEAD → main)</span>
+  </div>
+</header>
+</div>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap">
+    <span class="pct" id="pct">0% Contents</span>
+    <div class="toclinks" id="toclinks">
+      <a href="#s1">01 Bias, simply</a><a href="#s2">02 Principles</a><a href="#s3">03 Bias sources</a><a href="#s4">04 Case studies</a><a href="#s5">05 Frameworks</a><a href="#s6">06 Team tools</a><a href="#s7">07 Toolkit</a><a href="#s8">08 Simulators</a><a href="#s9">09 Takeaways</a>
+    </div>
+    <div class="bar" id="bar"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 01 -->
+<section id="s1">
+  <div class="eyebrow">01 Bias, simply</div>
+  <h2>AI learns from the past, including the past’s unfairness</h2>
+  <div class="plain"><b>In plain words</b>Think of a model as a student who learns only by studying old answer sheets. If the old answers were unfair, the student learns to be unfair too. It does this confidently, at scale, and without anyone noticing.</div>
+  <p>A biased loan officer affects a few hundred people a year. A biased model affects everyone it scores, every day, in exactly the same way. That’s why AI bias needs deliberate checks. It does three things:</p>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><div class="eyebrow" style="color:var(--bad)">1 · Copies</div><h3 style="margin-top:4px">Old unfairness</h3><p class="small muted" style="margin:0">If a company mostly hired men in the past, a model trained on “who got hired” learns that being male looks like “good candidate”.</p></div>
+    <div class="card"><div class="eyebrow" style="color:var(--warn)">2 · Hides</div><h3 style="margin-top:4px">Behind a number</h3><p class="small muted" style="margin:0">“Risk score: 0.82” looks objective. Nobody sees the shortcuts and skewed data that produced it.</p></div>
+    <div class="card"><div class="eyebrow" style="color:var(--accent)">3 · Amplifies</div><h3 style="margin-top:4px">Through feedback loops</h3><p class="small muted" style="margin:0">People who are rejected never get the chance to prove the model wrong, so the model never learns that it was wrong.</p></div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="s2">
+  <div class="eyebrow">02 The principles</div>
+  <h2>Six pillars of Responsible AI</h2>
+  <div class="plain"><b>In plain words</b>Responsible AI means building systems that are fair, explainable, owned by someone, respectful of privacy, safe, and kept under human control. Almost every framework in Section 05 is a variation of these six ideas.</div>
+  <div class="grid g3" id="pillars"></div>
+  <div class="detail" id="pillarDetail" aria-live="polite"></div>
+</section>
+
+<!-- 03 -->
+<section id="s3">
+  <div class="eyebrow">03 Where bias comes from</div>
+  <h2>Bias can sneak in at every step</h2>
+  <div class="plain"><b>In plain words</b>Bias is not only “bad data”. It can come from what you choose to predict, who is missing from the data, how labels were made, which features you use, how you test, and how the model is used afterwards.</div>
+  <div class="pipe" id="pipe"></div>
+  <div class="card" id="pipeDetail" style="margin-top:14px" aria-live="polite"></div>
+</section>
+
+<!-- 04 CASES -->
+<section id="s4">
+  <div class="eyebrow">04 Case studies</div>
+  <h2>25 cases in three themes: Bias, Responsible AI and Ethical AI</h2>
+  <div class="plain"><b>In plain words</b>The cases are grouped by the main lesson they teach. <b>Bias</b>: the system treated some groups unfairly. <b>Responsible AI</b>: the system wasn’t properly tested, governed or supervised. <b>Ethical AI</b>: the system crossed a line on consent, privacy, honesty or human dignity. Many cases touch more than one theme. Pick a card to read the story, try the demo (where there is one), discuss it, and see which framework would have caught the problem. All are documented real events except one composite case, which is labelled.</div>
+  <div class="chips" id="themeChips"></div>
+  <div id="themeBlocks"></div>
+</section>
+
+<!-- 05 FRAMEWORKS -->
+<section id="s5">
+  <div class="eyebrow">05 Frameworks you can apply</div>
+  <h2>Global and national frameworks</h2>
+  <div class="plain"><b>In plain words</b>You don’t have to invent Responsible AI from scratch. Governments and standards bodies have published frameworks. Some are <b>laws</b> (you must comply), some are <b>standards</b> (you can be certified) and some are <b>guidance</b> (good practice). Most teams combine one of each.</div>
+  <div class="tblwrap" style="margin-bottom:16px">
+  <table>
+    <thead><tr><th>Framework</th><th>Type</th><th>Best used for</th></tr></thead>
+    <tbody>
+      <tr><td><b>OECD AI Principles</b> (2019, updated 2024)</td><td><span class="pill">Guidance</span></td><td>Shared values: the “north star” many national policies borrow from</td></tr>
+      <tr><td><b>UNESCO Recommendation on the Ethics of AI</b> (2021)</td><td><span class="pill">Guidance</span></td><td>Human-rights-based ethics, plus impact-assessment tools</td></tr>
+      <tr><td><b>NIST AI Risk Management Framework</b> (2023)</td><td><span class="pill">Guidance</span></td><td>A practical, step-by-step way to manage AI risk inside a company</td></tr>
+      <tr><td><b>ISO/IEC 42001</b> (2023)</td><td><span class="pill mid">Standard</span></td><td>A certifiable AI management system, like ISO 27001 for security</td></tr>
+      <tr><td><b>EU AI Act</b> (in force 2024)</td><td><span class="pill no">Law</span></td><td>Legal duties based on risk level, for anyone serving EU users</td></tr>
+      <tr><td><b>India AI Governance Guidelines</b> (MeitY, 2025) + <b>RBI FREE-AI</b></td><td><span class="pill">Guidance</span></td><td>India’s seven “sutras”, applied through existing laws such as the DPDP Act 2023</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="fwtabs" id="fwtabs">
+    <button class="on" data-fw="nist">NIST AI RMF</button><button data-fw="eu">EU AI Act</button><button data-fw="india">India</button><button data-fw="oecd">OECD</button><button data-fw="iso">ISO/IEC 42001</button><button data-fw="unesco">UNESCO</button>
+  </div>
+
+  <div class="card fwpane on" data-fwp="nist">
+    <h3 style="margin-top:0">NIST AI Risk Management Framework: Govern → Map → Measure → Manage</h3>
+    <p class="small muted">A free, voluntary US framework (AI RMF 1.0, January 2023, with a Generative AI profile added in 2024). It is popular worldwide because it is practical. Click each function, then see how it would have handled the healthcare case.</p>
+    <div class="nist" id="nist"></div>
+    <div class="detail" id="nistDetail" aria-live="polite"></div>
+  </div>
+
+  <div class="card fwpane" data-fwp="eu">
+    <h3 style="margin-top:0">EU AI Act: rules depend on risk level</h3>
+    <p class="small muted">The higher the risk to people’s safety and rights, the stricter the rules. Pick a use case to see which tier it falls in.</p>
+    <div class="grid g2">
+      <div>
+        <div class="pyr" id="pyr">
+          <div data-tier="0" style="background:#b42318;width:42%">Unacceptable<br><small style="font-weight:400">Banned</small></div>
+          <div data-tier="1" style="background:#c2410c;width:62%">High risk<br><small style="font-weight:400">Strict obligations</small></div>
+          <div data-tier="2" style="background:#b45309;width:80%">Limited risk<br><small style="font-weight:400">Transparency duties</small></div>
+          <div data-tier="3" style="background:#15803d;width:98%">Minimal risk<br><small style="font-weight:400">No new obligations</small></div>
+        </div>
+      </div>
+      <div>
+        <label class="sl" for="euUse" style="margin-top:0">Choose a use case</label>
+        <select id="euUse" class="filter" style="margin-top:6px"></select>
+        <div class="fb show mid" id="euOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note"><b>Timeline (as of late 2026):</b> the Act entered into force on 1 Aug 2024. Bans have applied since Feb 2025 and general-purpose AI rules since Aug 2025. The 2026 “Digital Omnibus” amendment moved high-risk obligations for stand-alone (Annex III) systems to 2 Dec 2027 and for AI built into regulated products (Annex I) to 2 Aug 2028. This is a teaching summary, not legal advice.</p>
+  </div>
+
+  <div class="card fwpane" data-fwp="india">
+    <h3 style="margin-top:0">India AI Governance Guidelines: the Seven Sutras</h3>
+    <p class="small muted">Released by MeitY under the IndiaAI Mission in November 2025. Rather than a new AI law, India relies on existing laws (IT Act, DPDP Act 2023, consumer and sector rules) and sector regulators. The sutras were adapted from the RBI’s FREE-AI framework (Aug 2025) for responsible AI in finance.</p>
+    <div id="sutras"></div>
+  </div>
+
+  <div class="card fwpane" data-fwp="oecd">
+    <h3 style="margin-top:0">OECD AI Principles: five values</h3>
+    <p class="small muted">Adopted in 2019 and updated in 2024. They were the first intergovernmental AI standard, and the G20 AI principles are based on them.</p>
+    <ol class="tight">
+      <li><b>Inclusive growth, sustainable development and well-being</b>: AI should benefit people and the planet.</li>
+      <li><b>Human rights and democratic values</b>, including fairness and privacy.</li>
+      <li><b>Transparency and explainability</b>: people should know when AI is used and be able to understand outcomes.</li>
+      <li><b>Robustness, security and safety</b> throughout the life cycle.</li>
+      <li><b>Accountability</b>: organisations are responsible for their AI systems working properly.</li>
+    </ol>
+  </div>
+
+  <div class="card fwpane" data-fwp="iso">
+    <h3 style="margin-top:0">ISO/IEC 42001: an AI management system you can be certified for</h3>
+    <p class="small muted">Published December 2023. It works like ISO 9001 (quality) or ISO 27001 (security): it defines the processes an organisation must have, not the details of one model.</p>
+    <div class="grid g4">
+      <div class="metric"><div class="v" style="font-size:18px">Plan</div><div class="e">AI policy, roles, risk and impact assessment, objectives</div></div>
+      <div class="metric"><div class="v" style="font-size:18px">Do</div><div class="e">Controls for data, development, suppliers and human oversight</div></div>
+      <div class="metric"><div class="v" style="font-size:18px">Check</div><div class="e">Monitoring, internal audit, management review</div></div>
+      <div class="metric"><div class="v" style="font-size:18px">Act</div><div class="e">Fix nonconformities, improve continually</div></div>
+    </div>
+    <p class="small" style="margin-bottom:0"><b>When to use:</b> when customers or regulators want proof that you manage AI responsibly, for example in a vendor due-diligence process.</p>
+  </div>
+
+  <div class="card fwpane" data-fwp="unesco">
+    <h3 style="margin-top:0">UNESCO Recommendation on the Ethics of AI</h3>
+    <p class="small muted">Adopted by UNESCO’s member states in November 2021. It is the first global standard on AI ethics.</p>
+    <ul class="tight">
+      <li><b>Core values:</b> human rights and dignity; peaceful, just societies; diversity and inclusion; environmental flourishing.</li>
+      <li><b>Key principles:</b> proportionality and do no harm, safety, privacy, multi-stakeholder governance, responsibility, transparency, human oversight, sustainability, awareness and literacy, fairness.</li>
+      <li><b>Practical tools:</b> a <i>Readiness Assessment Methodology</i> for countries and an <i>Ethical Impact Assessment</i> for AI projects, especially in public procurement.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 06 TEAM TOOLS -->
+<section id="s6">
+  <div class="eyebrow">06 Team-level frameworks</div>
+  <h2>Tools you can use on Monday</h2>
+  <div class="plain"><b>In plain words</b>The big frameworks tell you <i>what</i> to aim for. These three tools help your team decide <i>how</i>: a lifecycle checklist, a guide to choosing a fairness metric, and five ethical lenses for hard calls.</div>
+
+  <h3>A · Responsible AI lifecycle checklist</h3>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b>Readiness: <span id="ckPct">0%</span></b><span class="pill" id="ckLbl">Not ready</span></div>
+    <div class="prog"><span id="ckBar" style="width:0"></span></div>
+    <div class="grid g2" id="checklist" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px"><button id="ckReset">Clear all</button></div>
+  </div>
+
+  <h3>B · Which fairness metric should we use?</h3>
+  <div class="card" id="wizard"></div>
+
+  <h3>C · Five ethical lenses for a hard decision</h3>
+  <div class="card">
+    <p style="margin-top:0"><b>Dilemma:</b> Adding <i>pincode</i> to a loan model raises accuracy by 2%, but pincode strongly tracks community and caste, so it widens the approval gap. Should the bank use it? Tap each lens.</p>
+    <div class="lens" id="lens"></div>
+    <div class="detail" id="lensOut" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 07 TOOLKIT -->
+<section id="s7">
+  <div class="eyebrow">07 Mitigation toolkit</div>
+  <h2>Techniques that reduce bias</h2>
+  <div class="plain"><b>In plain words</b>You can fix bias <b>before</b> training (fix the data), <b>during</b> training (add fairness rules), or <b>after</b> training (adjust decisions). You can also document, explain and monitor. Search the table below.</div>
+  <input class="filter" id="toolFilter" placeholder="Try “before”, “explain”, “monitor”, “documentation”…" aria-label="Filter techniques">
+  <div class="tblwrap">
+  <table>
+    <thead><tr><th style="width:28%">Technique</th><th style="width:20%">When</th><th>What it does</th></tr></thead>
+    <tbody id="toolRows"></tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 08 SIMULATORS -->
+<section id="s8">
+  <div class="eyebrow">08 Simulators</div>
+  <h2>Five hands-on simulators</h2>
+  <div class="plain"><b>In plain words</b>Each simulator copies a real Responsible AI task: auditing a model for bias, testing individual decisions, documenting a model, running a risk review, and negotiating a fairness trade-off. Everything runs in your browser on made-up data, so you can experiment freely.</div>
+  <div class="simtabs" id="simTabs">
+    <button class="on" data-s="1"><small>SIM 1</small>Fairness audit</button>
+    <button data-s="2"><small>SIM 2</small>What-if tester</button>
+    <button data-s="3"><small>SIM 3</small>Model card builder</button>
+    <button data-s="4"><small>SIM 4</small>NIST risk review</button>
+    <button data-s="5"><small>SIM 5</small>Trade-off negotiator</button>
+  </div>
+
+  <div class="card simpane on" data-sp="1">
+    <h3 style="margin-top:0">Sim 1 · Fairness audit (like Fairlearn’s MetricFrame)</h3>
+    <p class="small muted">A hiring model screened 600 made-up applicants. Choose which group to audit, read the results table, then try a fix and see what it costs in accuracy.</p>
+    <div class="grid g2">
+      <div><label class="sl" for="a1feat">Audit by</label><select id="a1feat" class="filter"><option value="sex">Sex</option><option value="age">Age group</option><option value="region">Region</option></select></div>
+      <div><label class="sl" for="a1mit">Fix to apply</label><select id="a1mit" class="filter"><option value="none">None (original model)</option><option value="rw">Re-weight training data</option><option value="eo">Equalise recall (ThresholdOptimizer, equal opportunity)</option><option value="dp">Equalise selection rate (demographic parity)</option></select></div>
+    </div>
+    <div class="tblwrap"><table><thead><tr><th>Group</th><th>Applicants</th><th>Selected</th><th>Recall<br><span class="muted" style="font-weight:400">qualified people selected</span></th><th>False positives<br><span class="muted" style="font-weight:400">unqualified people selected</span></th><th>Accuracy</th></tr></thead><tbody id="a1rows"></tbody></table></div>
+    <div class="grid g3" id="a1sum" style="margin-top:12px"></div>
+    <div id="a1msg"></div>
+  </div>
+
+  <div class="card simpane" data-sp="2">
+    <h3 style="margin-top:0">Sim 2 · What-if tester (counterfactual fairness)</h3>
+    <p class="small muted">Build a loan applicant, then ask: <i>would the decision change if only their gender or neighbourhood changed?</i> If it would, the model is treating a protected trait, or a proxy for one, as a reason.</p>
+    <div class="grid g2">
+      <div>
+        <div class="row" style="margin-bottom:8px"><button id="w2v1" class="on">Model v1 (original)</button><button id="w2v2">Model v2 (fixed)</button></div>
+        <label class="sl" for="w2g">Gender</label><select id="w2g" class="filter"><option value="F">Female</option><option value="M">Male</option></select>
+        <label class="sl" for="w2p">Pincode area</label><select id="w2p" class="filter"><option value="A">Area A (affluent)</option><option value="B" selected>Area B (mixed)</option><option value="C">Area C (low-income)</option></select>
+        <label class="sl" for="w2i">Monthly income: ₹<span id="w2iv"></span></label><input type="range" id="w2i" min="10" max="200" step="5" value="55">
+        <label class="sl" for="w2h">Credit history: <span id="w2hv"></span> years</label><input type="range" id="w2h" min="0" max="15" value="3">
+        <label class="sl" for="w2d">Existing EMIs: <span id="w2dv"></span>% of income</label><input type="range" id="w2d" min="0" max="60" value="20">
+        <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="w2r"> Pays rent and utilities on time (alternative data, used by v2 only)</label>
+      </div>
+      <div>
+        <div class="metric" style="text-align:center"><div class="l">Approval score</div><div class="v" id="w2score" style="font-size:34px"></div><div id="w2dec"></div></div>
+        <h3 style="font-size:15px">Why: what each factor contributed</h3>
+        <div id="w2contrib"></div>
+      </div>
+    </div>
+    <h3 style="font-size:15px">Counterfactual test</h3>
+    <div id="w2cf"></div>
+  </div>
+
+  <div class="card simpane" data-sp="3">
+    <h3 style="margin-top:0">Sim 3 · Model card builder</h3>
+    <p class="small muted">A model card is a one-page “nutrition label” for a model. Load an example or write your own, and watch the completeness meter and live preview.</p>
+    <div class="row" style="margin-bottom:10px"><label class="small" for="m3pre"><b>Start from:</b></label><select id="m3pre" class="filter" style="width:auto;margin:0"><option value="">Blank card</option><option value="fin">Credit-limit model (Finance)</option><option value="hc">Care-programme risk model (Healthcare)</option><option value="mfg">Safety-gear camera (Manufacturing)</option><option value="hr">CV screener (HR)</option></select><button id="m3copy">Copy as Markdown</button><span class="small muted" id="m3copied"></span></div>
+    <div class="grid g2">
+      <div id="m3form"></div>
+      <div>
+        <div class="row" style="justify-content:space-between"><b>Completeness: <span id="m3pct"></span></b><span class="pill" id="m3lbl"></span></div>
+        <div class="prog"><span id="m3bar"></span></div>
+        <div id="m3warn"></div>
+        <div class="mcard" id="m3prev"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card simpane" data-sp="4">
+    <h3 style="margin-top:0">Sim 4 · NIST risk review</h3>
+    <p class="small muted">You have a budget of <b>14 effort points</b>. Choose actions under each NIST function to bring every risk below the red line (40) before launch. There’s no single right answer; see which combination works.</p>
+    <div class="row" style="margin-bottom:10px"><label class="small" for="r4sc"><b>System under review:</b></label><select id="r4sc" class="filter" style="width:auto;margin:0"><option value="ads">Job-ad delivery optimiser (Marketing)</option><option value="cv">CV screener (HR)</option><option value="sep">Sepsis early-warning alert (Healthcare)</option></select></div>
+    <div class="grid g2">
+      <div id="r4acts"></div>
+      <div>
+        <div class="row" style="justify-content:space-between"><b>Effort used: <span id="r4bud"></span> / 14</b><span class="pill" id="r4tier"></span></div>
+        <div class="prog"><span id="r4budbar" style="background:var(--accent)"></span></div>
+        <div id="r4risks" style="margin-top:10px"></div>
+        <div id="r4verdict"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card simpane" data-sp="5">
+    <h3 style="margin-top:0">Sim 5 · Trade-off negotiator</h3>
+    <p class="small muted">Product wants clicks; Ethics wants a small gap between who sees a job ad (men vs women). A fairness constraint narrows the gap but costs some clicks. Set each side’s red line and look for a deal.</p>
+    <svg id="n5svg" viewBox="0 0 700 260" width="100%" role="img" aria-label="Trade-off curves"></svg>
+    <div class="grid g3">
+      <div><label class="sl" for="n5l">Fairness constraint strength: <span id="n5lv"></span></label><input type="range" id="n5l" min="0" max="100" value="20"></div>
+      <div><label class="sl" for="n5p">Product red line: clicks ≥ <span id="n5pv"></span></label><input type="range" id="n5p" min="80" max="100" value="92"></div>
+      <div><label class="sl" for="n5e">Ethics red line: gap ≤ <span id="n5ev"></span> pts</label><input type="range" id="n5e" min="2" max="20" value="8"></div>
+    </div>
+    <div id="n5out"></div>
+    <h3 style="font-size:15px">Monitoring plan for the agreement</h3>
+    <div class="grid g2" id="n5mon"></div>
+    <div id="n5plan"></div>
+  </div>
+</section>
+
+<!-- 09 TAKEAWAYS -->
+<section id="s9">
+  <div class="eyebrow">09 Key takeaways</div>
+  <h2>Remember these three things</h2>
+  <div class="grid" style="gap:16px">
+    <div class="take"><span class="n">1</span><div><b>Removing a sensitive column doesn’t remove bias.</b> Proxies, labels and goals carry it. Always check outcomes group by group.</div></div>
+    <div class="take"><span class="n">2</span><div><b>Fairness means choosing between trade-offs.</b> Different fairness metrics conflict. Choose on purpose, write down why, and involve the people affected.</div></div>
+    <div class="take"><span class="n">3</span><div><b>Responsible AI is a lifecycle, not a checkbox.</b> Use a framework (NIST, ISO 42001, the EU AI Act or India’s sutras) and build fairness tests, documentation, human review and monitoring into your MLOps pipeline.</div></div>
+  </div>
+  <h3 style="margin-top:34px">Glossary</h3>
+  <div class="card">
+    <dl class="gloss">
+      <dt>Protected attribute</dt><dd>A trait such as gender, race, caste, religion, age or disability that must not drive unfair treatment.</dd>
+      <dt>Proxy variable</dt><dd>A feature that quietly stands in for a protected attribute, such as pincode, first name or shopping pattern.</dd>
+      <dt>Disparate impact</dt><dd>One group’s approval rate divided by another’s. Below 0.8 is a common warning sign (the “four-fifths rule”).</dd>
+      <dt>Demographic parity</dt><dd>Every group gets the positive outcome at the same rate.</dd>
+      <dt>Equal opportunity</dt><dd>Among people who truly qualify, every group is approved at the same rate.</dd>
+      <dt>False positive rate</dt><dd>How often innocent or low-risk people are wrongly flagged.</dd>
+      <dt>Calibration</dt><dd>A score of 70% means the same real-world risk for every group.</dd>
+      <dt>Label bias</dt><dd>When the thing you predict is itself unfair, for example cost instead of need.</dd>
+      <dt>Distribution shift</dt><dd>When real-world data differs from the training data, such as new places, people or conditions.</dd>
+      <dt>Explainability (XAI)</dt><dd>Methods like SHAP or LIME that show which factors drove a prediction.</dd>
+      <dt>Model card</dt><dd>A short document stating what a model is for, how it performs for different groups, and its limits.</dd>
+      <dt>Human-in-the-loop</dt><dd>A person reviews or approves AI output before it affects someone.</dd>
+      <dt>Automation bias</dt><dd>The human habit of trusting a computer’s answer too much.</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <b>Main sources for the case studies</b>
+  <ol>
+    <li>Finance: NYDFS, <i>Report on Apple Card Investigation</i> (Mar 2021). Marketing: US DOJ, <i>United States v. Meta Platforms</i> (2022–23); Ali et al. (2019).</li>
+    <li>Healthcare: Obermeyer et al., <i>Science</i> 366 (2019); Wong et al., <i>JAMA Internal Medicine</i> (2021).</li>
+    <li>HR: Reuters (Oct 2018). Criminal justice: ProPublica, “Machine Bias” (May 2016). Computer vision: Buolamwini &amp; Gebru, “Gender Shades” (2018). Generative AI: Bloomberg (Jun 2023).</li>
+    <li>Retail: US FTC, Rite Aid settlement (Dec 2023); <i>New York Times</i>, “How Companies Learn Your Secrets” (Feb 2012).</li>
+    <li>Education: Ofqual 2020 results data. Public sector: Dutch Data Protection Authority; Amnesty International, <i>Xenophobic Machines</i> (2021).</li>
+    <li>Autonomous vehicles: NTSB investigation HWY18MH010 (2019). Customer service: <i>Moffatt v. Air Canada</i>, 2024 BCCRT 149. Legal: <i>Mata v. Avianca</i>, S.D.N.Y. (Jun 2023).</li>
+    <li>Social media: Microsoft (Mar 2016) on Tay; Kramer et al., <i>PNAS</i> (2014). Real estate: Zillow Group (Nov 2021).</li>
+    <li>Privacy: US FTC, Facebook order (Jul 2019); Dutch DPA, Clearview AI decision (2024); FTC &amp; DOJ, Amazon Alexa settlement (May 2023).</li>
+    <li>Deepfakes: Hong Kong Police and Arup statements (2024); MeitY advisory (7 Nov 2023). Gig economy: Court of Bologna order (31 Dec 2020).</li>
+  </ol>
+  Numbers marked “illustrative” are teaching values, not measured data. Framework summaries are simplified for teaching and are not legal advice.
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(tag,attrs={},html='')=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e[k]=attrs[k];else e.setAttribute(k,attrs[k])}if(html)e.innerHTML=html;return e};
+
+/* ---------- progress + toc ---------- */
+const secs=$$('main section'); let curSec=null;
+function onScroll(){
+  const h=document.documentElement, max=h.scrollHeight-h.clientHeight, p=max>0?Math.min(100,Math.round(h.scrollTop/max*100)):0;
+  $('#bar').style.width=p+'%'; $('#pct').textContent=p+'% Contents';
+  let cur=null; secs.forEach(s=>{if(s.getBoundingClientRect().top<130)cur=s.id});
+  if(cur!==curSec){curSec=cur;const tl=$('#toclinks');$$('#toclinks a').forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);if(on)tl.scrollTo({left:a.offsetLeft-tl.offsetLeft-30,behavior:'smooth'})})}
+}
+addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+
+/* ---------- 02 pillars ---------- */
+const pillars=[
+ ['Fairness','Similar people get similar treatment.','Check approval and error rates for each group. Decide which fairness goal fits your situation and write down why.','“The model approves 62% of men but only 41% of equally qualified women.” That is a fairness problem.'],
+ ['Transparency','People can understand why a decision was made.','Publish model cards. Give reasons for individual decisions (e.g. using SHAP). Tell people when they’re dealing with AI.','“Your limit is lower mainly because of a short credit history and high card usage.”'],
+ ['Accountability','A named person or team owns the outcome.','Keep a model register with owners, sign-off gates and audit logs. “The algorithm did it” is never an acceptable answer.','A model-risk committee must approve any lending model before launch.'],
+ ['Privacy','Collect only what you need, with consent, and protect it.','Collect the minimum data, anonymise it, control access and delete it on schedule. Follow the DPDP Act 2023, GDPR and HIPAA where relevant.','Blurring workers’ faces in safety videos and deleting footage after 7 days.'],
+ ['Safety & robustness','It works reliably, including in unusual situations.','Stress-test, test against attacks, watch for drift, and have a fallback or off-switch.','Re-testing a camera model whenever the factory changes its lighting.'],
+ ['Human oversight','People stay in control of big decisions.','Humans review high-stakes outputs. Make it easy to override or appeal, and train staff not to trust the AI blindly.','A doctor must confirm before an AI risk flag changes a patient’s care plan.']
+];
+pillars.forEach((p,i)=>$('#pillars').appendChild(el('button',{class:'pcard',onclick:()=>showPillar(i)},`<b>${p[0]}</b><span class="small muted">${p[1]}</span>`)));
+function showPillar(i){$$('.pcard').forEach((b,j)=>b.classList.toggle('on',i===j));const p=pillars[i];$('#pillarDetail').innerHTML=`<b>${p[0]}: how to do it</b><p style="margin:6px 0">${p[2]}</p><span class="small"><b>Example:</b> ${p[3]}</span>`}
+showPillar(0);
+
+/* ---------- 03 lifecycle ---------- */
+const stages=[
+ ['Problem framing','Label bias','<b>What you choose to predict</b> can be unfair. Predicting “health cost” instead of “health need”, or “who we hired before” instead of “who did the job well”.','Ask: does this target mean the same thing for every group?'],
+ ['Data collection','Representation bias','<b>Some groups are missing or rare</b> in the data. Face datasets have mostly lighter-skinned faces; credit data leaves out people without bank accounts.','Compare who is in your data with who will actually use the system.'],
+ ['Labelling','Historical / annotator bias','<b>Labels repeat past human judgements</b>, including prejudice. Annotators may mark some dialects as “toxic” more often.','Check label agreement across groups; use diverse annotators and clear guidelines.'],
+ ['Features','Proxy bias','<b>Innocent-looking features stand in for protected ones</b>: pincode for caste or community, first name for gender, device type for income.','Try predicting the protected attribute from your features. If that works well, you have proxies.'],
+ ['Training & testing','Evaluation bias','<b>One average score hides poor results</b> for smaller groups. 95% accuracy overall can be 70% for one group.','Report results for every group and combination (e.g. women aged 60+).'],
+ ['Deployment','Feedback-loop bias','<b>The model shapes its own future data.</b> Send police where past arrests were, record more arrests there, and the model becomes even more sure.','Monitor group results after launch; collect outcomes for rejected cases where possible.']
+];
+stages.forEach((s,i)=>$('#pipe').appendChild(el('button',{onclick:()=>showStage(i)},`<small>STEP ${i+1}</small>${s[0]}`)));
+function showStage(i){$$('#pipe button').forEach((b,j)=>b.classList.toggle('on',i===j));const s=stages[i];$('#pipeDetail').innerHTML=`<div class="eyebrow">${s[1]}</div><p style="margin:8px 0">${s[2]}</p><span class="pill ok">HOW TO CHECK</span> <span class="small">${s[3]}</span>`}
+showStage(0);
+
+/* ---------- helpers for sims ---------- */
+const bar=(lab,val,max,col,num,sub)=>`<div class="hbar"><span class="lab">${lab}</span><span class="track"><span class="fill" style="width:${Math.max(0,Math.min(100,val/max*100))}%;background:${col}"></span></span><span class="num">${num??val}</span>${sub?`<span class="sub">${sub}</span>`:''}</div>`;
+const fbx=(cls,txt)=>`<div class="fb show ${cls}">${txt}</div>`;
+
+/* ---------- 04 cases ---------- */
+const THEMES={
+ bias:{name:'Bias',c:'#b42318',def:'The system produced <b>systematically unfair outcomes for certain groups</b>, usually because of skewed data, proxies or the wrong target.'},
+ resp:{name:'Responsible AI',c:'#4338ca',def:'The system wasn’t <b>properly tested, governed, supervised or owned</b>. The failures were in validation, safety, oversight and accountability.'},
+ eth:{name:'Ethical AI',c:'#0f766e',def:'The system crossed a line on <b>consent, privacy, honesty, autonomy or human dignity</b>, even where it “worked” technically.'}
+};
+const CASES=[
+/* ===================== BIAS ===================== */
+{id:'fin',theme:'bias',sector:'Finance',c:'#0f766e',year:'2019–21',title:'“We don’t use gender” is not a fairness plan',sub:'Credit limits on a new credit card',
+ one:'A credit card’s model set very different limits for spouses with shared finances, even though gender wasn’t an input.',
+ facts:['Credit limit','Suspected proxy bias','Women (alleged; not upheld)','Fairness, Transparency'],
+ story:`<p>In November 2019 a tech entrepreneur posted that the <b>Apple Card</b> (issued by Goldman Sachs) gave him a credit limit <b>20 times</b> higher than his wife’s, though they filed joint taxes. Others reported the same, and New York’s financial regulator (NYDFS) investigated.</p><p>In March 2021 NYDFS reported <b>no fair-lending violation</b>: the differences came from individual credit factors. But weak customer service and a lack of transparency had damaged trust, because customers couldn’t get a clear answer about <i>why</i> their limits differed.</p>`,
+ why:`<b>Why it matters even though no law was broken:</b> removing gender from the inputs doesn’t remove its influence. Features like pincode, shopping categories or job type can act as <b>proxies</b>. And a decision nobody can explain feels unfair even when it isn’t.`,
+ sim:'fin',
+ discuss:['If a model is lawful but customers believe it is unfair, whose problem is that?','Which features in a lending model in India could act as proxies for gender, caste or religion?'],
+ lessons:['Audit outcomes <b>by group</b>, even when the protected attribute isn’t a feature.','Check <b>proxies</b>: can your features predict gender or community?','Give customers <b>clear reasons</b> and a way to appeal.'],
+ fw:'<b>NIST MEASURE</b> (test by subgroup) + <b>EU AI Act</b>: credit scoring of individuals is high-risk.'},
+
+{id:'mkt',theme:'bias',sector:'Marketing',c:'#c2410c',year:'2019–23',title:'Neutral targeting, skewed delivery',sub:'Who actually sees an ad',
+ one:'Advertisers targeted everyone, but the platform’s click-optimiser decided who actually saw job and housing ads.',
+ facts:['Who sees which ad','Optimisation bias','Groups shut out of housing, job and credit ads','Fairness, Accountability'],
+ story:`<p>In 2019 the US housing department (HUD) charged Facebook over ad tools that let advertisers exclude people by traits linked to protected groups. Researchers (Ali et al., 2019) also showed that <b>even with neutral targeting</b>, the delivery algorithm skewed audiences by gender and race.</p><p>In June 2022 Meta settled with the US Department of Justice. It stopped using its “Special Ad Audience” (lookalike) tool for housing ads and built a <b>Variance Reduction System</b> to bring the real audience closer to the eligible audience. Meta denied wrongdoing.</p>`,
+ why:`<b>Why it happened:</b> no one asked the system to discriminate. It was told to <b>maximise clicks</b>, learned past click patterns, and turned stereotypes into delivery decisions.`,
+ sim:'mkt',
+ discuss:['Is the advertiser, the platform or the algorithm responsible for a skewed audience?','How much loss in clicks is an acceptable price for fair delivery? Try Simulator 5.'],
+ lessons:['Audit who <b>actually saw</b> the ad, not just the targeting settings.','Lookalike audiences <b>clone</b> your current customers’ demographics.','Accept a small click cost for fairness, and respect consent laws (DPDP Act, GDPR).'],
+ fw:'<b>NIST MAP</b> (identify affected groups) + <b>OECD</b> accountability principle.'},
+
+{id:'hc',theme:'bias',sector:'Healthcare',c:'#be185d',year:'2019',title:'When the label is the bias',sub:'Who gets extra care',
+ one:'An algorithm used for millions of US patients predicted health cost instead of health need, and that one choice under-served Black patients.',
+ facts:['Who gets extra care','Label bias','Black patients','Fairness, Safety'],
+ story:`<p>Researchers (Obermeyer et al., <i>Science</i>, 2019) studied a widely used commercial algorithm that picked patients for extra care programmes. Race was <b>not</b> an input. But the model predicted <b>future health costs</b>, and because of unequal access to care, less money had been spent on Black patients who were just as sick.</p><p>So the model concluded Black patients were “lower risk”. At the same score, Black patients were considerably sicker. Fixing the label would raise the share of Black patients flagged for extra help from <b>17.7% to 46.5%</b>.</p>`,
+ why:`<b>Why it happened:</b> the model accurately predicted what it was asked to predict. The mistake was <b>what it was asked to predict</b>: cost was a convenient but biased stand-in for need.`,
+ sim:'hc',
+ discuss:['What “convenient proxies” does your own organisation use as targets (clicks for interest, cost for need, arrests for crime)?','Who should sign off on the choice of target variable: data scientists, clinicians or patients?'],
+ lessons:['Question the <b>target variable</b>: is it what you really care about?','<b>Test locally</b> and by subgroup before going live.','AI should <b>support</b> clinicians, not replace them.'],
+ fw:'<b>NIST MAP</b> (context and proxies) + <b>EU AI Act</b>: medical-device AI is high-risk.'},
+
+{id:'hr',theme:'bias',sector:'HR & Hiring',c:'#7c3aed',year:'2014–18',title:'The CV screener that learned to prefer men',sub:'Ranking job applicants',
+ one:'An experimental hiring tool trained on 10 years of CVs taught itself that male candidates were better.',
+ facts:['Shortlisting candidates','Historical bias','Women applicants','Fairness'],
+ story:`<p>Reuters reported in October 2018 that <b>Amazon</b> had built an experimental tool to score job applicants from one to five stars. It was trained on <b>ten years of CVs</b>, most from men.</p><p>The system learned to <b>penalise CVs containing the word “women’s”</b> (as in “women’s chess club captain”) and downgraded graduates of two all-women’s colleges. Engineers couldn’t be sure it wouldn’t find other ways to discriminate, and the project was abandoned. Amazon said recruiters never relied solely on its rankings.</p>`,
+ why:`<b>Why it happened:</b> “past successful hires” was used as the definition of “good candidate”. The past was male-dominated, so the model learned that pattern, down to small word clues.`,
+ sim:'hr',
+ discuss:['If you remove the word “women’s”, is the model now fair? What else could leak gender?','Should AI be allowed to reject candidates, or only to rank them for a human?'],
+ lessons:['Don’t use “who we hired before” as the definition of “good”.','Removing obvious words doesn’t remove <b>hidden proxies</b>.','Audit selection rates by group; keep humans responsible for rejections.'],
+ fw:'<b>EU AI Act</b>: recruitment AI is high-risk. <b>NIST MEASURE</b>: adverse-impact testing. Try <b>Simulator 1</b>.'},
+
+{id:'cj',theme:'bias',sector:'Criminal Justice',c:'#334155',year:'2016',title:'Same accuracy, different mistakes',sub:'Re-offending risk scores',
+ one:'A risk score used in US courts was about equally accurate for Black and white defendants, but made very different kinds of mistakes for each.',
+ facts:['Bail / sentencing input','Error-rate imbalance','Black defendants','Fairness, Transparency'],
+ story:`<p>ProPublica (2016) analysed <b>COMPAS</b> scores for over 10,000 defendants in Broward County, Florida. The tool was right about re-offending roughly equally often for both groups (around 60%).</p><p>But the <b>errors</b> differed. Black defendants who did <i>not</i> re-offend were nearly <b>twice as likely</b> to be wrongly labelled high risk. White defendants who <i>did</i> re-offend were mistakenly labelled low risk almost twice as often (48% vs 28%). The company disputed the analysis, arguing the scores were equally well calibrated across groups.</p>`,
+ why:`<b>Why it matters:</b> both sides were mathematically right. When groups have different base rates, a score <b>cannot</b> be equally calibrated <i>and</i> have equal error rates at the same time. You must choose which errors matter most.`,
+ sim:'cj',
+ discuss:['In a bail decision, which mistake is worse: keeping a safe person in jail, or releasing someone who re-offends?','Should defendants have the right to see how their score was calculated?'],
+ lessons:['“Equally accurate” is not the same as “equally fair”.','You must <b>choose</b> which errors to equalise, and say why.','Defendants should be able to see and challenge the score.'],
+ fw:'<b>EU AI Act</b>: justice uses are high-risk. Use the <b>fairness metric chooser</b> in Section 06.'},
+
+{id:'cv',theme:'bias',sector:'Computer Vision',c:'#a16207',year:'2018',title:'Face analysis that worked best for light-skinned men',sub:'Commercial facial-analysis APIs',
+ one:'Three commercial face-analysis systems made almost no mistakes on light-skinned men, but up to about 35% errors on darker-skinned women.',
+ facts:['Gender classification','Representation bias','Darker-skinned women','Fairness, Safety'],
+ story:`<p>Joy Buolamwini and Timnit Gebru’s <b>Gender Shades</b> study (2018) tested three commercial facial-analysis systems on a new, balanced set of faces.</p><p>Error rates for <b>lighter-skinned men</b> were never worse than <b>0.8%</b>. For <b>darker-skinned women</b> they were <b>20.8%, 34.5% and 34.7%</b>. Popular benchmark datasets were mostly lighter-skinned faces, so systems were tested on the wrong mix of people. Several companies improved their systems after the study.</p>`,
+ why:`<b>Why it happened:</b> training and test data didn’t represent everyone, and results were reported as one overall number. Looking at <b>intersections</b> (skin type × gender) revealed the gap.`,
+ sim:'cv',
+ discuss:['What “overall accuracy” numbers in your work might hide a small group doing badly?','Who should be in a test set for a face system used in India?'],
+ lessons:['Report results for <b>intersections</b>, not just overall.','Build balanced test sets.','Offer alternatives to biometric systems.'],
+ fw:'<b>NIST MEASURE</b> + <b>EU AI Act</b>: many biometric uses are high-risk or banned.'},
+
+{id:'gen',theme:'bias',sector:'Generative AI',c:'#db2777',year:'2023',title:'AI images that exaggerate stereotypes',sub:'Text-to-image generation',
+ one:'Asked to draw workers, an image generator made high-paying jobs whiter and more male than reality.',
+ facts:['Content generation','Stereotype amplification','Women, people with darker skin','Fairness, Transparency'],
+ story:`<p>Bloomberg (2023) generated more than <b>5,000 images</b> with Stable Diffusion for 14 job titles and some crime-related words, then analysed perceived gender and skin tone.</p><p>Images for every high-paying job were dominated by lighter-skinned people, and women were rarely shown in powerful roles. About <b>34% of US judges are women</b>, but only about <b>3%</b> of “judge” images showed women. Darker skin tones appeared more often for low-paying jobs and crime-related prompts.</p>`,
+ why:`<b>Why it happened:</b> the model learned from billions of internet images that carry stereotypes. Generative models don’t just copy bias; they can <b>amplify</b> it beyond real-world levels.`,
+ sim:'gen',
+ discuss:['If your marketing team uses AI images, who checks them for stereotypes?','Should image generators show the world as it is, or as it should be?'],
+ lessons:['Generative AI can <b>amplify</b> stereotypes beyond reality.','Review and diversify outputs; keep a human in charge.','Label AI-generated content.'],
+ fw:'<b>NIST AI RMF Generative AI Profile</b> (2024) + <b>EU AI Act</b> transparency duties for synthetic content.'},
+
+{id:'mfg',theme:'bias',sector:'Manufacturing',c:'#4d7c0f',year:'Composite',title:'The camera that kept flagging the same workers',sub:'AI safety-gear detection',
+ one:'Safety cameras that check for hard hats wrongly flagged some workers again and again, and the alerts fed into their performance scores.',
+ facts:['Safety alerts','Representation + lighting shift','Under-represented workers, night shift','Fairness, Privacy, Oversight'],
+ story:`<p><b>Composite case</b>, built from common failure patterns in industrial vision and workplace monitoring. A plant installs AI cameras trained mostly on one pilot line: daytime lighting, standard helmets. After rollout to four plants:</p><ul class="tight"><li>Workers in <b>turbans or headscarves</b> were often flagged as “no head protection”, though approved alternatives were allowed.</li><li>False alerts were much higher on the <b>night shift</b> and for <b>darker skin in low light</b>.</li><li>Alerts went straight into <b>performance scores</b>, with no human check and no appeal.</li><li>Real violations in dark corners were <b>missed</b>, so the system failed at safety too.</li></ul>`,
+ why:`<b>Why it happened:</b> the training data didn’t look like the real factory floor. Once a model watches or scores <i>people</i>, it carries the same ethical weight as an HR decision.`,
+ sim:'mfg',
+ discuss:['Should safety monitoring ever feed into performance reviews?','What would workers need to know, and agree to, before cameras are installed?'],
+ lessons:['Train on every line, shift, lighting condition and workforce.','Keep <b>safety coaching</b> separate from <b>discipline</b>; a human confirms first.','Privacy by design: blur faces, keep footage briefly, tell workers.'],
+ fw:'<b>ISO/IEC 42001</b> (operational controls) + <b>EU AI Act</b>: emotion recognition at work is banned; worker management is high-risk.'},
+
+{id:'rite',theme:'bias',sector:'Retail',c:'#9f1239',year:'2012–23',title:'Facial recognition that wrongly accused shoppers',sub:'In-store surveillance',
+ one:'A pharmacy chain’s face-matching system falsely flagged thousands of shoppers as known shoplifters, more often women and people of colour.',
+ facts:['Flagging “suspected shoplifters”','Untested model + biased deployment','Women, Black, Asian and Latino shoppers','Fairness, Privacy, Oversight'],
+ story:`<p>From 2012 to 2020, US pharmacy chain <b>Rite Aid</b> used facial recognition in hundreds of stores to identify people it considered likely to shoplift. In December 2023 the US Federal Trade Commission (FTC) said the system produced <b>thousands of false-positive matches</b>. In some cases it matched a shopper to someone enrolled thousands of miles away.</p><p>The FTC said Black, Asian, Latino and women shoppers were more likely to be wrongly flagged. Staff followed, searched and publicly accused people. Rite Aid hadn’t tested accuracy, hadn’t trained staff about false matches, and discouraged telling customers about the cameras. It accepted a <b>five-year ban</b> on facial recognition and had to delete the images and the algorithms built from them. Rite Aid said it disagreed with the allegations.</p>`,
+ why:`<b>Why it happened:</b> a vendor model was bought and deployed with <b>no accuracy or bias testing</b>, low-quality enrolment photos and no human safeguards. It was also used more in stores in non-white neighbourhoods.`,
+ sim:null,
+ discuss:['If you buy an AI system from a vendor, who is responsible for testing it: you or the vendor?','Should shops have to tell customers they are using facial recognition?'],
+ lessons:['Never deploy a biometric system without <b>accuracy and bias testing</b> on your own population.','A match is a lead, not proof. Train staff and require human verification.','Tell people when they are being scanned.'],
+ fw:'<b>NIST MEASURE</b> + <b>ISO/IEC 42001</b> supplier controls. Biometric identification is high-risk under the <b>EU AI Act</b>.'},
+
+/* ===================== RESPONSIBLE AI ===================== */
+{id:'edu',theme:'resp',sector:'Education',c:'#0369a1',year:'2020',title:'The exam algorithm students protested',sub:'Predicting school-leaving grades',
+ one:'With exams cancelled during COVID, an algorithm adjusted teachers’ predicted grades and downgraded about 39% of A-level results in England.',
+ facts:['Final grades','Aggregation bias, no stakeholder testing','Strong students at historically weaker schools','Accountability, Fairness'],
+ story:`<p>In 2020 England’s exam regulator <b>Ofqual</b> used a standardisation algorithm to moderate teachers’ predictions, largely based on each school’s <b>past results</b>. When results came out on 13 August, <b>39%</b> of teacher-assessed A-level grades had been lowered.</p><p>Bright students at schools with a weaker track record were pulled down, and students in disadvantaged areas were hit hardest. After protests, the government reversed course on <b>17 August</b> and used teacher-assessed grades instead.</p>`,
+ why:`<b>Why it happened:</b> individuals were judged by their <b>group’s history</b>, the system wasn’t tested with the people affected, and the appeals process was unclear. The governance failed as well as the maths.`,
+ sim:'edu',
+ discuss:['Is it ever fair to adjust an individual’s result using their school’s history?','What should a fast, fair appeal process for an algorithmic decision look like?'],
+ lessons:['Never judge an individual only by their group’s past.','Test with real stakeholders <b>before</b> release.','Provide a quick, free appeals process.'],
+ fw:'<b>UNESCO</b> Ethical Impact Assessment + <b>EU AI Act</b>: education grading is high-risk.'},
+
+{id:'gov',theme:'resp',sector:'Public Sector',c:'#991b1b',year:'2013–21',title:'The benefits algorithm that brought down a government',sub:'Fraud risk scoring',
+ one:'A Dutch tax-authority risk model treated non-Dutch nationality as a fraud risk. Thousands of families were wrongly accused.',
+ facts:['Fraud investigation','Opaque model, no oversight, discrimination','Families with migrant backgrounds','All six pillars'],
+ story:`<p>From 2013, the Dutch tax authority used a self-learning <b>risk classification model</b> to flag childcare-benefit claims for fraud checks. The Dutch Data Protection Authority found that <b>nationality</b> was used as a risk factor.</p><p>Tens of thousands of parents were falsely labelled fraudsters and told to repay large sums. Officials couldn’t explain the model, and families couldn’t challenge it. In <b>January 2021 the entire Dutch cabinet resigned</b> over the scandal.</p>`,
+ why:`<b>Why it happened:</b> a protected trait was used directly, the model was a black box, a “high risk” label was treated as proof, and there was no effective appeal. Every pillar failed at once.`,
+ sim:null,
+ discuss:['What safeguards should exist before a government uses AI to flag citizens?','Who should be held accountable: the developers, the officials or the ministers?'],
+ lessons:['Never use nationality, ethnicity or religion for risk scoring.','A “high risk” flag must trigger a <b>human review</b>, not a penalty.','Government AI needs public transparency and independent oversight.'],
+ fw:'<b>EU AI Act</b>: access to public benefits is high-risk; social scoring is banned. <b>UNESCO</b> human-rights approach.'},
+
+{id:'uber',theme:'resp',sector:'Autonomous Vehicles',c:'#1e3a8a',year:'2018',title:'A self-driving test car that saw, but didn’t understand',sub:'Robotaxi safety testing',
+ one:'An Uber test vehicle detected a pedestrian 5.6 seconds before impact but never correctly classified her, and the safety driver was distracted.',
+ facts:['Driving decisions','Safety design + automation complacency','A pedestrian (fatal)','Safety, Human oversight'],
+ story:`<p>On 18 March 2018 in Tempe, Arizona, an Uber self-driving test vehicle struck and killed Elaine Herzberg, 49, as she pushed a bicycle across a road away from a crosswalk.</p><p>The US National Transportation Safety Board (NTSB) found the system <b>detected her 5.6 seconds before impact</b> but kept changing its mind about what she was (a vehicle, a bicycle, “other”), and it couldn’t predict her path. The design <b>didn’t account for pedestrians crossing outside crosswalks</b>. The car’s built-in Volvo emergency braking had been switched off. The safety operator was looking at her phone. The NTSB also blamed Uber’s <b>inadequate safety culture</b>.</p>`,
+ why:`<b>Why it happened:</b> it wasn’t a single bug. Missing edge cases, disabled safeguards, a human expected to supervise without being supported to do it, and weak safety governance all combined.`,
+ sim:'uber',
+ discuss:['If an AI system needs a human to step in, how do you keep that human alert?','Who should be responsible: the operator, the engineers, the company or the regulator?'],
+ lessons:['Test for <b>edge cases</b> the real world will produce.','Don’t switch off existing safety layers.','Human oversight only works if the human is <b>supported</b> to stay engaged.'],
+ fw:'<b>NIST MEASURE</b> (stress testing) + <b>ISO/IEC 42001</b> safety culture. Vehicle AI is high-risk under the <b>EU AI Act</b> (Annex I).'},
+
+{id:'epic',theme:'resp',sector:'Healthcare',c:'#be185d',year:'2021',title:'A sepsis alert that missed two-thirds of cases',sub:'Vendor clinical prediction model',
+ one:'A sepsis prediction model used in hundreds of US hospitals performed far worse in an independent test than its developer reported.',
+ facts:['Sepsis early warning','No independent validation','Hospital patients','Safety, Transparency'],
+ story:`<p>The <b>Epic Sepsis Model</b> is built into a widely used hospital records system. In June 2021 University of Michigan researchers published an independent test in <i>JAMA Internal Medicine</i>, covering 27,697 patients and 38,455 hospital stays.</p><p>The model’s AUC was <b>0.63</b>, “substantially worse” than the developer had reported. It <b>missed 67%</b> of patients who developed sepsis, yet alerted on <b>18% of all hospitalised patients</b>, which creates heavy alert fatigue for staff.</p>`,
+ why:`<b>Why it happened:</b> a proprietary model spread to hundreds of hospitals <b>before independent, local validation</b>. It was also trained on when clinicians <i>recognised</i> sepsis, so it learned to spot what doctors already spotted.`,
+ sim:'epic',
+ discuss:['Should hospitals be allowed to use clinical AI that hasn’t been independently validated?','How many false alarms are too many before staff start ignoring alerts?'],
+ lessons:['Validate vendor models <b>locally and independently</b> before use.','Measure both <b>missed cases</b> and <b>false alarms</b>.','Publish performance so others can check it.'],
+ fw:'<b>NIST MEASURE</b> + <b>EU AI Act</b> high-risk (medical) + local validation under <b>ISO/IEC 42001</b>.'},
+
+{id:'airca',theme:'resp',sector:'Customer Service',c:'#b91c1c',year:'2022–24',title:'“The chatbot said so” and the airline had to pay',sub:'Customer-service chatbot',
+ one:'An airline’s chatbot gave wrong refund advice. The airline argued it wasn’t responsible for its chatbot, and lost.',
+ facts:['Fare / refund advice','Accountability','A grieving customer','Accountability, Transparency'],
+ story:`<p>In November 2022, after his grandmother died, Jake Moffatt asked <b>Air Canada’s</b> website chatbot about bereavement fares. It told him he could buy a full-price ticket and apply for the discount within 90 days. The real policy said bereavement fares couldn’t be claimed after travel.</p><p>Air Canada refused the refund and argued it couldn’t be held liable for information from its chatbot. On <b>14 February 2024</b> British Columbia’s Civil Resolution Tribunal rejected that argument and ordered the airline to pay the fare difference. The chatbot is part of the company’s own website.</p>`,
+ why:`<b>Why it happened:</b> a generative chatbot answered policy questions with <b>no grounding in the actual policy</b> and no accountability. The company treated the bot as if it were someone else.`,
+ sim:null,
+ discuss:['If your chatbot makes a promise, should your company honour it?','How would you stop a chatbot from inventing policies?'],
+ lessons:['<b>You own what your AI says.</b>','Ground chatbots in approved documents and test them on policy questions.','Give a clear path to a human.'],
+ fw:'<b>OECD</b> accountability principle + <b>NIST GOVERN</b>. Chatbots carry transparency duties under the <b>EU AI Act</b>.'},
+
+{id:'mata',theme:'resp',sector:'Legal',c:'#374151',year:'2023',title:'The lawyers who filed fake cases from ChatGPT',sub:'Generative AI in legal research',
+ one:'Two New York lawyers submitted a brief citing six court cases that didn’t exist, invented by ChatGPT.',
+ facts:['Legal research','Hallucination + no verification','The client and the court','Accountability, Human oversight'],
+ story:`<p>In <b>Mata v. Avianca</b>, a personal-injury case in a US federal court in New York, the plaintiff’s lawyers filed a brief with <b>six fictitious case citations</b> generated by ChatGPT. When the airline’s lawyers couldn’t find the cases, the lawyers initially stood by them.</p><p>On <b>22 June 2023</b> Judge P. Kevin Castel fined the lawyers and their firm <b>$5,000</b> and ordered them to send the ruling to each real judge falsely named as the author of a fake opinion.</p>`,
+ why:`<b>Why it happened:</b> a professional treated a text generator as a database and <b>didn’t verify its output</b>. Generative AI can produce confident, well-formatted fabrications.`,
+ sim:null,
+ discuss:['What should your organisation’s policy be for using generative AI in professional work?','Who is accountable when AI-assisted work contains errors?'],
+ lessons:['Generative AI <b>can hallucinate</b>. Verify every fact and citation.','Professional responsibility doesn’t transfer to the tool.','Write clear AI-use policies and train staff.'],
+ fw:'<b>NIST AI RMF Generative AI Profile</b> (confabulation risk) + <b>NIST GOVERN</b> policies.'},
+
+{id:'tay',theme:'resp',sector:'Social Media',c:'#0e7490',year:'2016',title:'The chatbot that learned from trolls in 16 hours',sub:'Conversational AI on Twitter',
+ one:'Microsoft’s Tay chatbot learned from conversations on Twitter and was posting racist and offensive messages within hours.',
+ facts:['Public conversation','No abuse testing / guardrails','Targets of hateful content','Safety, Robustness'],
+ story:`<p>Microsoft launched <b>Tay</b> on Twitter on 23 March 2016, designed to learn from its conversations. Coordinated users exploited features such as its “repeat after me” function and fed it hateful content.</p><p>Tay began posting racist, sexist and offensive tweets. Microsoft took it offline <b>within 16 hours</b>, after more than <b>96,000 tweets</b>, and apologised for the “unintended offensive and hurtful tweets”.</p>`,
+ why:`<b>Why it happened:</b> the system learned from <b>unfiltered public input</b> and wasn’t tested against deliberate abuse. Nobody red-teamed it like an attacker would.`,
+ sim:null,
+ discuss:['How would you red-team a chatbot before launching it publicly?','Should AI systems learn from users in real time?'],
+ lessons:['<b>Red-team</b> before release: assume people will try to break it.','Filter and moderate what a system learns from.','Have a kill-switch and an incident plan.'],
+ fw:'<b>NIST MEASURE</b> (red-teaming) + <b>NIST MANAGE</b> (incident response).'},
+
+{id:'zillow',theme:'resp',sector:'Real Estate',c:'#1d4ed8',year:'2021',title:'The home-pricing model that lost half a billion dollars',sub:'Algorithmic home buying',
+ one:'Zillow used its pricing algorithm to buy thousands of homes, overpaid during a volatile market, and shut the business down.',
+ facts:['Buying homes at model prices','Model risk + drift','Employees, shareholders','Safety & robustness, Accountability'],
+ story:`<p><b>Zillow Offers</b> used pricing algorithms to make instant cash offers on homes, renovate them and resell them. During the fast-changing 2021 housing market, it bought many homes for more than it could sell them for.</p><p>In November 2021 Zillow shut the business down, wrote down <b>more than $500 million</b> and cut about <b>25% of its workforce</b> (around 2,000 people). The CEO said the unpredictability in forecasting home prices far exceeded what they had anticipated.</p>`,
+ why:`<b>Why it happened:</b> the model was scaled to make <b>large, automatic financial commitments</b> faster than it was proven, in a market that was shifting (<b>drift</b>), without enough human checks or limits.`,
+ sim:null,
+ discuss:['What limits or “circuit breakers” should a model have when it commits real money?','Who carries the cost when a model fails: the company, its employees or its customers?'],
+ lessons:['Scale only what is <b>validated</b>; start with limits.','Monitor for <b>drift</b> and set stop rules.','Keep humans in charge of high-value decisions.'],
+ fw:'<b>NIST MANAGE</b> (risk limits, monitoring) + <b>ISO/IEC 42001</b> continual review.'},
+
+/* ===================== ETHICAL AI ===================== */
+{id:'ca',theme:'eth',sector:'Political Marketing',c:'#7e22ce',year:'2014–19',title:'Cambridge Analytica and the 87 million profiles',sub:'Data harvesting for political targeting',
+ one:'A quiz app collected data from users and their Facebook friends. A political consultancy used data on up to 87 million people without their permission.',
+ facts:['Political micro-targeting','Consent + manipulation','Up to 87 million users','Privacy, Transparency'],
+ story:`<p>A personality-quiz app on Facebook collected data not only from people who used it but also from their <b>friends</b>, who had never agreed. The political consulting firm <b>Cambridge Analytica</b> obtained data on as many as <b>87 million</b> users and used it for political profiling and targeting.</p><p>In July 2019 the US FTC fined Facebook a record <b>$5 billion</b> for deceiving users about their ability to control their personal information, and imposed new privacy oversight.</p>`,
+ why:`<b>The ethical failure:</b> people’s data was used for a purpose they never agreed to, to <b>influence</b> them politically, and friends’ data was taken without any consent at all.`,
+ sim:null,
+ discuss:['Is it ever ethical to use personality profiling to target political messages?','Can someone consent on behalf of their friends?'],
+ lessons:['Consent must be <b>specific</b> to the purpose.','Profiling to influence people’s beliefs needs the highest scrutiny.','Audit third-party access to user data.'],
+ fw:'<b>OECD</b> human-rights principle + India’s <b>DPDP Act 2023</b> (purpose-specific consent). The <b>EU AI Act</b> bans manipulative AI.'},
+
+{id:'clearview',theme:'eth',sector:'Surveillance',c:'#475569',year:'2017–24',title:'A face search engine built from scraped photos',sub:'Facial recognition for investigators',
+ one:'Clearview AI scraped billions of photos from the internet, without consent, to build a face-search tool for police and investigators.',
+ facts:['Identifying people from photos','No consent / mass surveillance','Anyone with photos online','Privacy, Human rights'],
+ story:`<p><b>Clearview AI</b> collected more than <b>30 billion</b> photos of faces from the internet and turned each into a biometric code, so a single photo could be searched to find a person’s other images online. People weren’t told and didn’t agree.</p><p>The Dutch Data Protection Authority fined Clearview <b>€30.5 million</b> in 2024 for building an “illegal database”, and warned Dutch organisations that using Clearview is itself illegal. Regulators in France, Italy and Greece had already fined it.</p>`,
+ why:`<b>The ethical failure:</b> the tool may “work”, but it ends anonymity in public for everyone, <b>without consent</b>, and puts that power in the hands of whoever pays.`,
+ sim:null,
+ discuss:['Is a photo you posted publicly “fair game” for any use?','Should police be allowed to use tools built on data collected without consent?'],
+ lessons:['Public is not the same as consented.','Biometric data needs the strongest protection.','Ask “should we?”, not only “can we?”'],
+ fw:'<b>EU AI Act</b>: untargeted scraping of facial images is banned. <b>UNESCO</b> human-rights approach.'},
+
+{id:'target',theme:'eth',sector:'Retail',c:'#dc2626',year:'2012',title:'The store that predicted pregnancies',sub:'Inferring sensitive life events',
+ one:'A retailer built a “pregnancy prediction” score from shopping habits to send timed baby coupons, before many customers had told anyone.',
+ facts:['Personalised coupons','Sensitive inference','Shoppers (privacy)','Privacy, Transparency'],
+ story:`<p>A 2012 <i>New York Times</i> report described how a statistician at <b>Target</b> found about <b>25 products</b> whose purchase patterns let the company assign each shopper a “pregnancy prediction” score and even estimate the due date, so it could send coupons timed to each stage.</p><p>Customers found it unsettling, so the company mixed baby coupons in among unrelated offers to make the targeting less obvious. A widely repeated anecdote about a teenager’s father has been questioned, but the practice itself was not.</p>`,
+ why:`<b>The ethical failure:</b> AI can <b>infer</b> things people never shared (pregnancy, health, sexuality, finances). Hiding the targeting rather than asking permission makes it worse.`,
+ sim:null,
+ discuss:['Is inferring something sensitive the same as collecting it?','Was hiding the baby coupons among other offers ethical?'],
+ lessons:['Treat <b>inferred</b> sensitive data like collected sensitive data.','Be open about personalisation, and let people opt out.','“Creepy” is an ethical warning sign.'],
+ fw:'India’s <b>DPDP Act 2023</b> + <b>OECD</b> transparency principle.'},
+
+{id:'fbexp',theme:'eth',sector:'Social Media Research',c:'#1d4ed8',year:'2012/14',title:'The experiment on 689,003 people’s moods',sub:'Manipulating news feeds for research',
+ one:'Facebook researchers changed the emotional content of hundreds of thousands of users’ feeds to see if it changed their mood, without telling them.',
+ facts:['News-feed ranking','Informed consent','689,003 users','Human oversight, Transparency'],
+ story:`<p>For one week in January 2012, Facebook researchers reduced either positive or negative posts in the News Feeds of <b>689,003</b> users to test “emotional contagion”. The results were published in <i>PNAS</i> in June 2014.</p><p>People who saw fewer positive posts wrote slightly more negative ones, and vice versa. Participants weren’t specifically asked; the study relied on the platform’s terms of service. Publication caused a storm over <b>informed consent</b> and research ethics.</p>`,
+ why:`<b>The ethical failure:</b> deliberately changing people’s emotional environment is an experiment on humans, and it needs <b>informed consent and ethical review</b>, not just a terms-of-service click.`,
+ sim:null,
+ discuss:['Every app A/B-tests its users. Where is the line between product testing and human experimentation?','Who should review experiments that could affect users’ wellbeing?'],
+ lessons:['Experiments on wellbeing need <b>ethics review</b>.','Terms of service are not informed consent.','Consider vulnerable users before testing.'],
+ fw:'<b>UNESCO</b> (human dignity, autonomy) + the <b>EU AI Act</b> ban on manipulation that causes harm.'},
+
+{id:'alexa',theme:'eth',sector:'Consumer Devices',c:'#0891b2',year:'2023',title:'A voice assistant that kept children’s recordings',sub:'Smart speakers and kids’ data',
+ one:'US regulators said Amazon kept children’s Alexa voice recordings indefinitely, ignored some parents’ deletion requests, and used the data to improve its algorithms.',
+ facts:['Voice data retention','Children’s privacy + consent','Children and parents','Privacy, Accountability'],
+ story:`<p>In May 2023 the US FTC and Department of Justice alleged that <b>Amazon</b> kept children’s <b>Alexa</b> voice recordings indefinitely, didn’t always honour parents’ requests to delete them, and misled parents about deletion, in violation of the US children’s privacy law (COPPA).</p><p>The FTC noted that children’s voices were valuable for training Alexa’s algorithms. Amazon agreed to a <b>$25 million</b> civil penalty and to overhaul its deletion practices.</p>`,
+ why:`<b>The ethical failure:</b> the value of the data for <b>training AI</b> was put ahead of children’s privacy and parents’ explicit wishes.`,
+ sim:null,
+ discuss:['Should children’s data ever be used to train commercial AI?','What does “delete” have to mean for a user to trust it?'],
+ lessons:['Honour deletion requests <b>fully</b>, including in training data.','Collect less and keep it for less time, especially from children.','Be truthful about retention.'],
+ fw:'India’s <b>DPDP Act 2023</b> (verifiable parental consent for children) + <b>ISO/IEC 42001</b> data controls.'},
+
+{id:'arup',theme:'eth',sector:'Corporate Finance',c:'#57534e',year:'2024',title:'A deepfake video call that stole US$25 million',sub:'Deepfake impersonation fraud',
+ one:'A finance employee joined a video call where the “CFO” and colleagues were all deepfakes, and transferred HK$200 million.',
+ facts:['Payment authorisation','Deception with generative AI','The company','Safety, Transparency'],
+ story:`<p>In January 2024 a finance employee in the Hong Kong office of engineering firm <b>Arup</b> received a message about a “confidential transaction” from what appeared to be the UK-based CFO. He was doubtful, but then joined a video call where the CFO and other colleagues looked and sounded real.</p><p>Everyone else on the call was a <b>deepfake</b>. He made <b>15 transfers</b> totalling <b>HK$200 million</b> (about US$25.6 million) to five bank accounts.</p>`,
+ why:`<b>The ethical issue:</b> generative AI makes <b>deception</b> cheap and convincing. Organisations now have a duty to design processes that don’t rely on “seeing is believing”.`,
+ sim:null,
+ discuss:['What verification steps would have stopped this transfer?','Should AI companies be responsible for misuse of their voice- and face-cloning tools?'],
+ lessons:['Verify high-value requests through a <b>second, independent channel</b>.','Train staff on deepfake risks.','Watermark and label synthetic media.'],
+ fw:'<b>EU AI Act</b> deepfake labelling duties + <b>NIST GenAI Profile</b> (information integrity).'},
+
+{id:'deliveroo',theme:'eth',sector:'Gig Economy',c:'#0d9488',year:'2020',title:'The rider-ranking algorithm that punished being sick',sub:'Algorithmic management of workers',
+ one:'An Italian court found that a delivery app’s rider-ranking algorithm discriminated by treating illness or strikes the same as simply not showing up.',
+ facts:['Access to work shifts','Worker rights + blind algorithm','Delivery riders','Fairness, Human dignity'],
+ story:`<p>Deliveroo Italy ranked riders by “reliability” and “participation”. Riders with higher scores got first pick of the busiest shifts. If a rider didn’t cancel a booked shift at least 24 hours ahead, their reliability score dropped, <b>whatever the reason</b>.</p><p>On 31 December 2020 the <b>Court of Bologna</b>, in a case brought by unions, ruled the system discriminatory because it didn’t distinguish between trivial absences and legally protected ones such as <b>illness, disability, childcare or striking</b>. Deliveroo disagreed and said the system was no longer in use.</p>`,
+ why:`<b>The ethical failure:</b> “treating everyone the same” ignored legitimate human reasons, and penalised workers for exercising their rights.`,
+ sim:'deliveroo',
+ discuss:['Should an algorithm be allowed to manage workers without a human manager?','What reasons for absence should never count against a worker?'],
+ lessons:['Being blind to context can itself be unfair.','Workers need to understand and contest algorithmic scores.','Protect legal rights such as sick leave and striking by design.'],
+ fw:'<b>EU AI Act</b>: worker-management AI is high-risk. India’s <b>Social Security Code 2020</b> covers gig workers.'},
+
+{id:'deepin',theme:'eth',sector:'Media & Society (India)',c:'#ea580c',year:'2023',title:'A viral deepfake and India’s response',sub:'Non-consensual synthetic video',
+ one:'A deepfake swapping an Indian actor’s face onto another woman’s video went viral, and the government reminded platforms to remove deepfakes fast.',
+ facts:['Synthetic media','Consent + dignity + misinformation','The actor and the original creator','Privacy, Safety'],
+ story:`<p>In November 2023 a deepfake video went viral in which actor <b>Rashmika Mandanna’s</b> face had been placed onto a video originally posted by British-Indian influencer Zara Patel. Both women spoke out, and the actor called it “extremely scary”.</p><p>On <b>7 November 2023</b> MeitY issued an advisory reminding social media platforms of their duties under the IT Rules and urging them to <b>remove reported deepfakes within 36 hours</b>. A further advisory followed in December 2023.</p>`,
+ why:`<b>The ethical failure:</b> face-swapping tools let anyone use a real person’s identity <b>without consent</b>. This harms dignity and reputation, and deepfakes are frequently used to target women.`,
+ sim:null,
+ discuss:['Who should be responsible for deepfakes: the creator, the tool maker or the platform?','Should all AI-generated video carry a visible label by law?'],
+ lessons:['Consent is required to use a person’s likeness.','Platforms need fast reporting and takedown.','Label and watermark synthetic content.'],
+ fw:'India’s <b>IT Rules 2021</b> + <b>India AI Governance Guidelines</b> (Safety sutra) + <b>EU AI Act</b> deepfake labelling.'}
+];
+
+let curTheme='all', curCase=null;
+function renderThemeChips(){const ch=$('#themeChips');ch.innerHTML='';[['all','All 25'],['bias','Bias · 9'],['resp','Responsible AI · 8'],['eth','Ethical AI · 8']].forEach(([k,l])=>ch.appendChild(el('button',{class:k===curTheme?'on':'',onclick:()=>{curTheme=k;renderThemeChips();renderBlocks()}},l)))}
+function renderBlocks(){
+  const wrap=$('#themeBlocks');wrap.innerHTML='';
+  Object.entries(THEMES).forEach(([k,t])=>{
+    if(curTheme!=='all'&&curTheme!==k)return;
+    const list=CASES.filter(c=>c.theme===k);
+    const blk=el('div',{class:'theme',style:`--tc:${t.c}`});
+    blk.innerHTML=`<div class="theme-h"><span class="tdot"></span><h3>${t.name} <span class="muted small" style="font-weight:500">· ${list.length} cases</span></h3></div><p class="small muted" style="margin:0 0 12px">${t.def}</p>`;
+    const g=el('div',{class:'cgrid'});
+    list.forEach(c=>g.appendChild(el('button',{class:'ccard'+(curCase===c.id?' on':''),style:`--c:${c.c}`,'data-id':c.id,onclick:()=>openCase(c.id,true)},`<span class="sec">${c.sector}</span><b>${c.title}</b><span class="m">${c.sub} · ${c.year}</span>`)));
+    blk.appendChild(g);blk.appendChild(el('div',{class:'caseView','data-theme':k}));
+    wrap.appendChild(blk);
+  });
+  if(curCase){const c=CASES.find(x=>x.id===curCase);if(curTheme==='all'||curTheme===c.theme)openCase(curCase,false)}
+}
+function openCase(id,scroll){
+  curCase=id;$$('.ccard').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $$('.caseView').forEach(v=>v.innerHTML='');
+  const c=CASES.find(x=>x.id===id);const v=$(`.caseView[data-theme="${c.theme}"]`);if(!v)return;
+  const tabs=[['story','Story'],...(c.sim?[['sim','Try it']]:[]),['discuss','Discuss'],['lessons','Lessons']];
+  v.innerHTML=`<div class="case" style="--c:${c.c}">
+   <div class="case-head"><div class="eyebrow">${THEMES[c.theme].name} · ${c.sector} · ${c.year}${c.year==='Composite'?'':' · real case'}</div><h2>${c.title}</h2><p>${c.one}</p><button class="closeX" aria-label="Close case">✕</button></div>
+   <div class="case-body">
+    <div class="facts">${['Decision / use','Core issue','Who was affected','Pillar at stake'].map((k,i)=>`<div class="fact"><div class="k">${k}</div><div class="val">${c.facts[i]}</div></div>`).join('')}</div>
+    <div class="tabs" role="tablist">${tabs.map((t,i)=>`<button role="tab" data-t="${t[0]}" class="${i?'':'on'}">${t[1]}</button>`).join('')}</div>
+    <div class="tabpane on" data-p="story">${c.story}<div class="why">${c.why}</div></div>
+    ${c.sim?`<div class="tabpane" data-p="sim"><div class="sim simBox"></div></div>`:''}
+    <div class="tabpane" data-p="discuss"><p class="small muted" style="margin-top:0">Open questions for class or team discussion. There are no right answers.</p><ol class="disc">${c.discuss.map(q=>`<li>${q}</li>`).join('')}</ol></div>
+    <div class="tabpane" data-p="lessons"><ul class="tight">${c.lessons.map(l=>`<li>${l}</li>`).join('')}</ul><div class="fwlink">🧭 <b>Framework that would have caught it:</b> ${c.fw}</div></div>
+   </div></div>`;
+  v.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{v.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t))});
+  v.querySelector('.closeX').onclick=()=>{v.innerHTML='';curCase=null;$$('.ccard').forEach(b=>b.classList.remove('on'))};
+  if(c.sim)SIMS[c.sim](v.querySelector('.simBox'),c.c);
+  if(scroll)v.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+const SIMS={
+ fin(box,col){
+  const F=[['Gender',3,0.2,'Protected attribute itself'],['Pincode',6,1.2,'Strong proxy for community and income'],['Shopping categories',5,0.9,'Spending patterns track gender'],['Credit history length',2,3.0,'Legitimate, but historically shorter for women'],['Income & debts',1,4.5,'Core, legitimate risk factor']];
+  box.innerHTML=`<p style="margin-top:0"><b>Feature remover.</b> Untick features to remove them, and watch the approval gap between men and women. <span class="muted small">(Illustrative numbers.)</span></p><div id="ff">${F.map((f,i)=>`<label class="chk"><input type="checkbox" checked data-i="${i}"><span><b>${f[0]}</b><br><span class="small muted">${f[3]}</span></span></label>`).join('')}</div><div id="fout"></div>`;
+  const upd=()=>{const on=i=>box.querySelector(`[data-i="${i}"]`).checked;let gap=0,auc=0.62;F.forEach((f,i)=>{if(on(i)){gap+=f[1];auc+=f[2]/100}});
+   let m,cls='mid';if(!on(4)){m='Removing income makes the model much worse and doesn’t target the bias. Not every feature is the problem.';cls='bad'}
+   else if(!on(0)&&(on(1)||on(2)))m='Gender is gone, but the gap barely moved: pincode and shopping still carry the same signal. That’s why “we don’t use gender” isn’t enough.';
+   else if(!on(0)&&!on(1)&&!on(2)){m='Removing the proxies closes most of the gap at a small accuracy cost. What’s left comes from credit history length, a fair factor with an unfair history. Consider alternative data such as rent and utility payments.';cls='good'}
+   else m='All features are in. Start by unticking “Gender”.';
+   $('#fout').innerHTML=`<div style="margin-top:12px">${bar('Approval gap',gap,17,col,gap+' pts')}${bar('Accuracy (AUC)',auc-0.5,0.4,'#8aa3a0',auc.toFixed(2))}</div>`+fbx(cls,m)};
+  box.querySelector('#ff').onchange=upd;upd()},
+ mkt(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>Delivery optimiser.</b> The advertiser targets everyone (50% women). Turn up how hard the algorithm chases clicks on an <b>engineering job ad</b>. <span class="muted small">(Illustrative numbers.)</span></p><label class="sl" for="mw">Focus on predicted clicks: <span id="mwv"></span></label><input type="range" id="mw" min="0" max="100" value="0"><label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="mv"> Add a fairness rule (keep the audience close to the eligible mix)</label><div id="mout"></div>`;
+  const upd=()=>{const w=+$('#mw').value,v=$('#mv').checked;$('#mwv').textContent=w+'%';let f=50-w*0.32;if(v)f=50-(50-f)*0.2;const raw=100+w*0.28,clicks=raw-(v?w*0.05:0);
+   let cls,m;if(w<10){cls='good';m='Delivery matches the eligible audience. Now push the slider up.'}else if(v){cls='good';m=`With the fairness rule, delivery stays near 50/50 and you keep most of the extra clicks (${clicks.toFixed(0)} vs ${raw.toFixed(0)}). That small cost is the price of fairness.`}else if(f<35){cls='bad';m=`Only ${f.toFixed(0)}% of viewers are women. The optimiser learned that men clicked engineering ads more in the past, so it shows them more. Nobody asked it to discriminate. Now tick the fairness rule.`}else{cls='mid';m='The skew grows as the optimiser learns from past clicks.'}
+   $('#mout').innerHTML=`<div style="margin-top:12px">${bar('Women who saw the ad',f,100,col,f.toFixed(0)+'%')}${bar('Men who saw the ad',100-f,100,'#e9a27a',(100-f).toFixed(0)+'%')}${bar('Clicks (relative)',clicks,130,'#999',clicks.toFixed(0))}</div>`+fbx(cls,m)};
+  $('#mw').oninput=upd;$('#mv').onchange=upd;upd()},
+ hc(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>Choose what the model predicts.</b> Same patients, same model. Only the target changes.</p><div class="row"><button id="hc1" class="on">Predict future cost</button><button id="hc2">Predict health need</button></div><div id="hout"></div><p class="note">Figures from Obermeyer et al., <i>Science</i> 366 (2019).</p>`;
+  const upd=need=>{$('#hc1').classList.toggle('on',!need);$('#hc2').classList.toggle('on',need);const v=need?46.5:17.7;
+   $('#hout').innerHTML=`<div style="margin-top:12px">${bar('Black patients among those flagged for extra care',v,100,col,v+'%')}</div>`+(need?fbx('good','Predicting health need (chronic conditions) instead of spending more than doubles the share of Black patients identified for extra help.'):fbx('bad','Predicting cost: less was historically spent on equally sick Black patients, so they look “cheaper” and lower risk, and they are under-selected.'))};
+  $('#hc1').onclick=()=>upd(false);$('#hc2').onclick=()=>upd(true);upd(false)},
+ mfg(box){
+  // values per state: [none, low-light only, diverse data only, both]
+  const G=[['Day shift · standard helmet',[4,3,3,2]],['Night shift · low light',[22,12,16,6]],['Turban / headscarf wearers',[38,36,12,9]],['Darker skin · low light',[27,15,19,7]]];
+  const S={data:false,light:false,human:false};
+  box.innerHTML=`<p style="margin-top:0"><b>False-alert rate by worker group.</b> Apply fixes and watch the gaps shrink. <span class="muted small">(Illustrative numbers.)</span></p><div class="row"><button data-k="data">+ Diverse training data</button><button data-k="light">+ Low-light augmentation</button><button data-k="human">+ Human review before action</button><button data-k="reset">Reset</button></div><div id="gout"></div>`;
+  const upd=()=>{box.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.k]));const col=(S.data?2:0)+(S.light?1:0);
+   let h='';G.forEach(([n,v])=>{const r=v[col];const c=r>15?'var(--bad)':r>7?'var(--warn)':'var(--good)';h+=bar(n,r,40,c,r+'%',S.human?`→ wrongly disciplined after human review: ${(r*0.08).toFixed(1)}%`:'')});
+   let cls,m;if(!S.data&&!S.light&&!S.human){cls='bad';m='False alerts are 5–10× higher for some groups, and every alert goes straight into performance scores.'}else if(S.data&&S.light&&S.human){cls='good';m='Representative data plus low-light training shrink the gaps, and human review catches most remaining errors before anyone is penalised. Keep monitoring.'}else if(S.human){cls='mid';m='Human review protects workers from wrongful action, but the model is still biased. Fix the data too.'}else{cls='mid';m='Better, but each fix only solves part of the problem. Try combining them.'}
+   $('#gout').innerHTML='<div style="margin-top:12px">'+h+'</div>'+fbx(cls,m)};
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='reset'){S.data=S.light=S.human=false}else S[k]=!S[k];upd()});upd()},
+ hr(box,col){
+  const W=[['Captain, women’s chess club',-0.9],['Graduate of an all-women’s college',-0.7],['Used verb “executed”',+0.4],['Used verb “captured”',+0.3],['5 years Python experience',+0.8]];
+  box.innerHTML=`<p style="margin-top:0"><b>Two CVs with identical skills.</b> Tick what appears on CV B to see how a model trained on past (mostly male) hires might score it. <span class="muted small">(Illustrative weights, based on the patterns Reuters and the ACLU described.)</span></p><div id="hw">${W.map((w,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${i===4?'checked disabled':''}><span>${w[0]} <span class="pill ${w[1]<0?'no':'ok'}">${w[1]>0?'+':''}${w[1]}</span></span></label>`).join('')}</div><div id="hout2"></div>`;
+  const upd=()=>{let b=3.0;box.querySelectorAll('#hw input').forEach(c=>{if(c.checked)b+=W[c.dataset.i][1]});b=Math.max(1,Math.min(5,b));const a=3.8;
+   const g=box.querySelector('[data-i="0"]').checked||box.querySelector('[data-i="1"]').checked;
+   $('#hout2').innerHTML=`<div style="margin-top:12px">${bar('CV A (baseline, same skills)',a,5,'#999',a.toFixed(1)+' ★')}${bar('CV B',b,5,col,b.toFixed(1)+' ★')}</div>`+(g?fbx('bad','Same skills, lower stars. The model learned that words linked to women were rare among past hires, so it treats them as negative signals.'):fbx('mid','Now tick “women’s chess club” or “women’s college”. Notice also that verbs more common in men’s CVs earn extra points, which is a subtler proxy.'))};
+  box.querySelector('#hw').onchange=upd;upd()},
+ cj(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>Same overall accuracy, different mistakes.</b> Switch between the two kinds of error ProPublica measured.</p><div class="row"><button id="cj1" class="on">Wrongly labelled HIGH risk</button><button id="cj2">Wrongly labelled LOW risk</button></div><div id="cjout"></div><p class="note">Source: ProPublica, “How We Analyzed the COMPAS Recidivism Algorithm” (2016).</p>`;
+  const upd=k=>{$('#cj1').classList.toggle('on',!k);$('#cj2').classList.toggle('on',k);
+   $('#cjout').innerHTML=k?`<div style="margin-top:12px">${bar('White re-offenders labelled low risk',48,60,'#94a3b8','48%')}${bar('Black re-offenders labelled low risk',28,60,col,'28%')}</div>`+fbx('mid','White defendants who went on to re-offend were mistakenly rated low risk almost twice as often, so the errors went in their favour.'):`<div style="margin-top:12px">${bar('Overall accuracy, both groups',61,100,'#94a3b8','≈61%')}</div>`+fbx('bad','Among people who did <b>not</b> re-offend, Black defendants were nearly <b>twice as likely</b> to be wrongly labelled higher risk. Equal accuracy hid unequal harm.')};
+  $('#cj1').onclick=()=>upd(false);$('#cj2').onclick=()=>upd(true);upd(false)},
+ edu(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>How school history overrides the individual.</b> Priya’s teacher predicts an <b>A</b>. Choose how strongly the algorithm follows her school’s past results, where most students got a C. <span class="muted small">(Simplified illustration of the 2020 approach.)</span></p><label class="sl" for="ew">Weight on school’s past results: <span id="ewv"></span></label><input type="range" id="ew" min="0" max="100" value="80"><div id="eout"></div><p class="note">In 2020, 39% of teacher-assessed A-level grades in England were lowered before the U-turn.</p>`;
+  const grades=['U','E','D','C','B','A','A*'];
+  const upd=()=>{const w=+$('#ew').value/100;$('#ewv').textContent=Math.round(w*100)+'%';const g=Math.round(5*(1-w)+3*w);
+   $('#eout').innerHTML=`<div style="margin-top:12px">${bar('Teacher’s prediction',5,6,'#999','A')}${bar('Algorithm grade',g,6,col,grades[g])}</div>`+(g<5?fbx('bad',`Priya drops to <b>${grades[g]}</b> because of her school’s history, not her own work. She may lose her university offer.`):fbx('good','Here the individual’s evidence wins. Stability goals must not override individual fairness.'))};
+  $('#ew').oninput=upd;upd()},
+ cv(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>Gender-classification error rates</b> in the Gender Shades study. Toggle to see why one overall number misleads.</p><div class="row"><button id="cv1" class="on">By group</button><button id="cv2">One overall number</button></div><div id="cvout"></div><p class="note">Source: Buolamwini &amp; Gebru (2018); MIT News summary.</p>`;
+  const upd=k=>{$('#cv1').classList.toggle('on',!k);$('#cv2').classList.toggle('on',k);
+   $('#cvout').innerHTML=k?`<div style="margin-top:12px">${bar('“Overall accuracy”',97,100,'#94a3b8','>97%')}</div>`+fbx('mid','One vendor claimed over 97% accuracy, but its benchmark was more than 77% male and 83% white. The headline number hid the gap.'):`<div style="margin-top:12px">${bar('Lighter-skinned men (worst system)',0.8,40,'#94a3b8','0.8%')}${bar('Darker-skinned women · System 1',20.8,40,col,'20.8%')}${bar('Darker-skinned women · System 2',34.5,40,col,'34.5%')}${bar('Darker-skinned women · System 3',34.7,40,col,'34.7%')}</div>`+fbx('bad','Up to about 40 times more errors for darker-skinned women than lighter-skinned men.')};
+  $('#cv1').onclick=()=>upd(false);$('#cv2').onclick=()=>upd(true);upd(false)},
+ gen(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>Reality vs AI images:</b> share of women among US judges.</p><div id="gout2"></div><div class="row" style="margin-top:8px"><button id="g1">Show the gap</button></div><p class="note">Source: Bloomberg analysis of 5,000+ Stable Diffusion images (2023).</p>`;
+  let shown=false;const upd=()=>{$('#g1').textContent=shown?'Hide the gap':'Show the gap';$('#gout2').innerHTML=bar('Real US judges who are women',34,100,'#94a3b8','34%')+bar('AI “judge” images showing women',shown?3:0,100,col,shown?'3%':'?')+(shown?fbx('bad','The model didn’t just mirror reality; it exaggerated it more than tenfold. At scale, images like these shape what people think a judge looks like.'):'')};
+  $('#g1').onclick=()=>{shown=!shown;upd()};upd()}
+};
+
+SIMS.uber=function(box,col){
+  const T=[
+   [-5.6,'Radar and lidar first detect an object ahead. It is classified as a <b>vehicle</b>.','mid'],
+   [-4.2,'Classification keeps changing: vehicle → “other” → bicycle. <b>Each change resets the prediction of where she is going</b>, so the system never predicts she’ll cross its lane.','mid'],
+   [-2.6,'Still tracking, still not recognised as a pedestrian. The design <b>didn’t consider pedestrians crossing outside a crosswalk</b>.','bad'],
+   [-1.2,'The system finally determines a collision is imminent, too late to brake safely. Volvo’s own emergency braking <b>had been disabled</b>.','bad'],
+   [-0.02,'The safety operator, who had been looking down at her phone, begins to steer. Impact at about 39 mph.','bad']];
+  box.innerHTML=`<p style="margin-top:0"><b>Seconds before impact.</b> Step through what the system “saw”, based on NTSB findings.</p><input type="range" id="ub" min="0" max="4" value="0" aria-label="Timeline step"><div class="row" style="justify-content:space-between;font:12px var(--mono);color:var(--muted)"><span>-5.6s</span><span>-4.2s</span><span>-2.6s</span><span>-1.2s</span><span>0s</span></div><div id="ubout"></div><p class="note">Source: NTSB investigation HWY18MH010 (2019) and press summaries.</p>`;
+  const upd=()=>{const i=+$('#ub').value,t=T[i];$('#ubout').innerHTML=`<div style="margin-top:10px">${bar('Time left to react',Math.abs(t[0]),5.6,col,Math.abs(t[0])+'s')}</div>`+fbx(t[2],t[1])+(i===4?fbx('good','<b>Lesson:</b> there were 5.6 seconds of warning. Better edge-case design, keeping the existing safety layer, and a supported human operator could each have broken the chain.'):'')};
+  $('#ub').oninput=upd;upd()};
+
+SIMS.epic=function(box,col){
+  box.innerHTML=`<p style="margin-top:0"><b>Independent test results</b> (Michigan Medicine, 38,455 hospital stays).</p><div class="row"><button id="ep1" class="on">What it missed</button><button id="ep2">What it flagged</button></div><div id="epout"></div><p class="note">Source: Wong et al., <i>JAMA Internal Medicine</i> (2021).</p>`;
+  const upd=k=>{$('#ep1').classList.toggle('on',!k);$('#ep2').classList.toggle('on',k);
+   $('#epout').innerHTML=k?`<div style="margin-top:12px">${bar('Hospital stays that developed sepsis',7,100,'#94a3b8','7%')}${bar('Patients the model alerted on',18,100,col,'18%')}</div>`+fbx('mid','The model alerted on 18% of all patients while only about 7% developed sepsis. Too many false alarms train staff to ignore alerts.'):`<div style="margin-top:12px">${bar('Sepsis patients the model caught',33,100,'#94a3b8','33%')}${bar('Sepsis patients the model missed',67,100,col,'67%')}</div>`+fbx('bad','Two out of three sepsis cases were not flagged. Overall discrimination (AUC 0.63) was far below what the developer reported.')};
+  $('#ep1').onclick=()=>upd(false);$('#ep2').onclick=()=>upd(true);upd(false)};
+
+SIMS.deliveroo=function(box,col){
+  const R=[['Overslept','trivial'],['Ill with fever','protected'],['Child’s school closed','protected'],['Joined a lawful strike','protected'],['Didn’t feel like it','trivial']];
+  box.innerHTML=`<p style="margin-top:0"><b>Five riders each missed one shift without 24 hours’ notice.</b> See how their reliability scores change. <span class="muted small">(Illustrative numbers.)</span></p><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="dvfix"> Distinguish legally protected reasons (what the court required)</label><div id="dvout"></div>`;
+  const upd=()=>{const fix=$('#dvfix').checked;let h='<div style="margin-top:12px">';R.forEach(([r,k])=>{const s=fix&&k==='protected'?95:70;h+=bar(r,s,100,s<80?col:'var(--good)',s,s<80?'→ loses priority for busy shifts':'')});
+   $('#dvout').innerHTML=h+'</div>'+(fix?fbx('good','Protected absences no longer cost riders their access to work. The algorithm now respects the law.'):fbx('bad','A sick rider and a striking rider are penalised exactly like someone who didn’t feel like working. “Blind” treatment is not neutral.'))};
+  $('#dvfix').onchange=upd;upd()};
+
+renderThemeChips();renderBlocks();
+
+/* ---------- 06 frameworks ---------- */
+$$('#fwtabs button').forEach(b=>b.onclick=()=>{$$('#fwtabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.fwpane').forEach(p=>p.classList.toggle('on',p.dataset.fwp===b.dataset.fw))});
+const NIST=[
+ ['GOVERN','#4338ca','Set up the culture, policies and people. Who owns AI risk? What are our rules?',['AI policy and risk appetite','Named owners and a review board','Training on AI risk for teams','Policies for suppliers and third-party models'],'The health system names a clinical-AI owner and requires every risk model to pass a fairness review before use.'],
+ ['MAP','#0f766e','Understand the context. Who is affected, what could go wrong, and what assumptions are we making?',['Describe the purpose and users','List the groups affected','Spot proxies and label choices','Classify the risk level'],'The team asks: “Is cost a fair stand-in for health need?” and finds that unequal access makes it biased.'],
+ ['MEASURE','#c2410c','Test and track the risks with numbers and reviews.',['Accuracy and error rates per group','Fairness metrics','Robustness and drift tests','Red-teaming and user feedback'],'They compare illness levels at the same score for Black and white patients and find a large gap.'],
+ ['MANAGE','#be185d','Act on what you found: fix, accept, monitor or stop.',['Prioritise and fix risks','Decide go / no-go','Monitor after launch','Incident response and retirement'],'They change the label to health need, re-test, launch with monitoring, and set alerts if gaps return.']
+];
+NIST.forEach((n,i)=>$('#nist').appendChild(el('button',{style:`border-top:4px solid ${n[1]}`,onclick:()=>showNist(i)},n[0])));
+function showNist(i){$$('#nist button').forEach((b,j)=>b.classList.toggle('on',i===j));const n=NIST[i];$('#nistDetail').innerHTML=`<b>${n[0]}</b>: ${n[2]}<ul class="tight">${n[3].map(x=>`<li>${x}</li>`).join('')}</ul><span class="small"><b>Applied to the healthcare case:</b> ${n[4]}</span>`}
+showNist(0);
+
+const TIERS=[
+ ['Unacceptable risk: banned','bad','These practices are prohibited in the EU.'],
+ ['High risk: strict obligations','bad','You need risk management, high-quality data, documentation, logging, human oversight, accuracy and robustness testing, and registration. Deployers must also use the system as instructed and monitor it.'],
+ ['Limited risk: transparency duties','mid','You must tell people they’re interacting with AI, or label AI-generated or deepfake content.'],
+ ['Minimal risk: no new obligations','good','Voluntary codes of conduct are encouraged.']
+];
+const USES=[
+ ['Credit scoring for personal loans',1],['CV screening to shortlist job candidates',1],['AI grading of university entrance exams',1],['Deciding eligibility for public welfare benefits',1],
+ ['AI triage inside a medical device',1],['Social scoring of citizens based on behaviour',0],['Emotion recognition of employees at work',0],
+ ['Customer-service chatbot',2],['AI-generated deepfake video in an advert',2],['Spam filter',3],['Demand forecasting for a factory',3],['Product recommendations in an online store',3]
+];
+USES.forEach((u,i)=>$('#euUse').appendChild(el('option',{value:i},u[0])));
+function showEU(){const u=USES[+$('#euUse').value],t=TIERS[u[1]];$$('#pyr div').forEach(d=>d.classList.toggle('hl',+d.dataset.tier===u[1]));const o=$('#euOut');o.className='fb show '+t[1];o.innerHTML=`<b>${t[0]}</b><br>${t[2]}`}
+$('#euUse').onchange=showEU;$$('#pyr div').forEach(d=>d.onclick=()=>{const i=USES.findIndex(u=>u[1]===+d.dataset.tier);$('#euUse').value=i;showEU()});showEU();
+
+const SUTRAS=[
+ ['Trust is the foundation','Without trust, AI won’t be adopted. Everything else serves this goal.'],
+ ['People first','Human-centric design with human oversight; AI should empower people.'],
+ ['Innovation over restraint','Encourage responsible innovation rather than blocking it by default.'],
+ ['Fairness & equity','Promote inclusive outcomes and avoid discrimination, especially against marginalised groups.'],
+ ['Accountability','Developers and deployers are answerable for outcomes, in proportion to their role and the risk.'],
+ ['Understandable by design','Disclosures and explanations should be built in, not added later.'],
+ ['Safety, resilience & sustainability','Systems should be safe, secure, robust and environmentally responsible.']
+];
+$('#sutras').innerHTML=SUTRAS.map((s,i)=>`<div class="sutra"><span class="n">${i+1}</span><div><b>${s[0]}</b><br><span class="small muted">${s[1]}</span></div></div>`).join('');
+
+/* ---------- 07 team tools ---------- */
+const CK=[
+ ['Plan',['Purpose and affected people are written down','Risk level classified (e.g. EU AI Act tier)','Target variable checked for label bias']],
+ ['Data',['Datasheet written: source, consent, who’s missing','Representation compared with real users','Proxy check for protected attributes']],
+ ['Build & test',['Metrics reported for every subgroup','Fairness metric chosen and justified','Explanations available for individual decisions']],
+ ['Deploy & monitor',['Model card published','Human review and an appeal path exist','Drift and fairness monitoring with alerts']]
+];
+let ckState={};
+$('#checklist').innerHTML=CK.map(([st,items],si)=>`<div class="metric"><b>${st}</b>${items.map((it,ii)=>`<label class="chk"><input type="checkbox" data-k="${si}-${ii}"><span class="small">${it}</span></label>`).join('')}</div>`).join('');
+function ckUpd(){const all=$$('#checklist input'),n=all.filter(c=>c.checked).length,p=Math.round(n/all.length*100);$('#ckPct').textContent=p+'%';$('#ckBar').style.width=p+'%';const l=$('#ckLbl');
+ if(p===100){l.className='pill ok';l.textContent='Ready for review'}else if(p>=60){l.className='pill mid';l.textContent='Getting there'}else{l.className='pill no';l.textContent='Not ready'}}
+$('#checklist').onchange=ckUpd;$('#ckReset').onclick=()=>{$$('#checklist input').forEach(c=>c.checked=false);ckUpd()};ckUpd();
+
+const WZ={
+ start:{q:'What does a “positive” decision do to the person?',o:[['Gives them something good (loan, job, extra care)','good'],['Flags or punishes them (fraud alert, high-risk label)','bad'],['A score that humans read as a probability','prob']]},
+ good:{q:'Which harm worries you most?',o:[['Qualified people from some groups missing out','eo'],['Groups getting very different shares overall, and we don’t trust the historical labels','dp']]},
+ bad:{q:'Which harm worries you most?',o:[['Innocent people wrongly flagged','fpr'],['Real cases being missed','fnr']]},
+ prob:{r:['Calibration','A score of 70% should mean 70% real-world risk in <b>every</b> group, so humans can read scores the same way. Check it with reliability plots per group.','COMPAS (its maker argued it was calibrated)']},
+ eo:{r:['Equal opportunity (equal true-positive rates)','Among people who truly qualify, each group is approved at the same rate. Try it in Simulator 1 (Fairness audit).','Finance, HR, Healthcare']},
+ dp:{r:['Demographic parity (equal selection rates)','Each group gets the positive outcome at the same rate. Useful when labels reflect past discrimination; check the 4/5 rule.','HR, Marketing ad delivery']},
+ fpr:{r:['Equal false-positive rates','Innocent people in every group are wrongly flagged equally rarely. This is critical in punitive settings.','Criminal justice, Public-sector fraud, Manufacturing alerts']},
+ fnr:{r:['Equal false-negative rates','Real cases are missed equally rarely in every group. Important for safety and medical screening.','Healthcare screening, Manufacturing safety']}
+};
+function wz(k){const s=WZ[k],w=$('#wizard');
+ if(s.r){w.innerHTML=`<div class="eyebrow">Recommended metric</div><h3 style="margin:4px 0 6px">${s.r[0]}</h3><p style="margin:0 0 8px">${s.r[1]}</p><span class="small"><b>Seen in cases:</b> ${s.r[2]}</span><p class="note">No metric is perfect, and you usually can’t satisfy them all at once. Record your choice and reasons in the model card.</p><button id="wzr">↺ Start again</button>`;$('#wzr').onclick=()=>wz('start');return}
+ w.innerHTML=`<p style="margin-top:0"><b>${s.q}</b></p>`;s.o.forEach(([t,n])=>w.appendChild(el('button',{class:'choice',onclick:()=>wz(n)},t)))}
+wz('start');
+
+const LENS=[
+ ['Consequences','Utilitarian','Add up benefits and harms for everyone. A 2% accuracy gain saves the bank some losses, but systematically denying credit to whole communities causes larger, lasting harm. <b>Leans: don’t use it as is.</b>'],
+ ['Rights & duties','Deontological','Some things are wrong regardless of payoff. Treating people differently because of where they were born or their caste violates equal treatment, and Indian and EU law both protect against it. <b>Leans: don’t use it.</b>'],
+ ['Justice','Fairness','Are benefits and burdens shared fairly? Are the worst-off protected? Using pincode moves risk onto already disadvantaged groups. <b>Leans: don’t use it, or only with a fairness constraint.</b>'],
+ ['Virtue','Character','What would a trustworthy, honest bank do? Would you be comfortable explaining this choice on the front page? <b>Leans: find a fairer feature.</b>'],
+ ['Care','Relationships','Who is vulnerable here, and what do they need? First-time borrowers from poorer areas need a fair chance and a way to be heard. <b>Leans: use alternative data and an appeal path.</b>']
+];
+LENS.forEach((l,i)=>$('#lens').appendChild(el('button',{onclick:()=>showLens(i)},`${l[0]}<small>${l[1]}</small>`)));
+function showLens(i){$$('#lens button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#lensOut').innerHTML=`<b>${LENS[i][0]} lens.</b> ${LENS[i][2]}<p class="note" style="margin-bottom:0">When all five lenses point the same way, the decision is clear. When they disagree, slow down and involve more people.</p>`}
+showLens(0);
+
+/* ---------- 08 toolkit ---------- */
+const tools=[
+ ['Datasheets for datasets','Before training','Write down where data came from, who’s in it, who’s missing and what it’s for.'],
+ ['Re-sampling / re-weighting','Before training','Give under-represented groups fair weight in training.'],
+ ['Proxy detection','Before training','Test whether features can predict protected attributes; drop or limit strong proxies.'],
+ ['Better labels','Before training','Replace biased targets (cost) with what you really mean (need).'],
+ ['Synthetic and augmented data','Before training','Add missing conditions, such as low-light images or rare groups.'],
+ ['Fairness-constrained training','During training','Optimise accuracy while respecting a fairness rule (e.g. Fairlearn ExponentiatedGradient).'],
+ ['Adversarial debiasing','During training','Train so a second model can’t guess the protected attribute from the outputs.'],
+ ['Group-aware thresholds','After training','Adjust cut-offs to equalise a chosen metric (e.g. ThresholdOptimizer). Check legality first.'],
+ ['Sliced evaluation','Testing','Report accuracy and error rates for every subgroup and intersection.'],
+ ['Red-teaming','Testing','Deliberately try to make the system fail or behave unfairly before launch.'],
+ ['SHAP / LIME explanations','Explain','Show which factors drove an individual decision; generate reason codes.'],
+ ['Model cards','Documentation','Publish intended use, limits, subgroup results and ethical risks.'],
+ ['Algorithmic impact assessment','Governance','A structured review of who could be harmed and how, before building or buying.'],
+ ['Human-in-the-loop review','Deploy','People approve high-stakes or low-confidence decisions; provide appeals.'],
+ ['Fairness and drift monitoring','Monitor','Track subgroup metrics in production; alert and roll back if gaps grow.']
+];
+function renderTools(q=''){q=q.toLowerCase().trim();const r=tools.filter(t=>t.join(' ').toLowerCase().includes(q));$('#toolRows').innerHTML=r.length?r.map(t=>`<tr><td><b>${t[0]}</b></td><td><span class="pill ok">${t[1]}</span></td><td>${t[2]}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">No match. Try another word.</td></tr>'}
+$('#toolFilter').oninput=e=>renderTools(e.target.value);renderTools();
+
+
+/* ---------- 08 simulators ---------- */
+$$('#simTabs button').forEach(b=>b.onclick=()=>{$$('#simTabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.simpane').forEach(p=>p.classList.toggle('on',p.dataset.sp===b.dataset.s))});
+
+/* SIM 1 fairness audit */
+(function(){
+  let s=7;const r=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
+  const g=()=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const P=[];for(let i=0;i<600;i++){const sex=r()<0.5?'Women':'Men',age=r()<0.6?'Under 40':'40 and over',region=r()<0.55?'Urban':'Rural';const q=r()<0.5;
+   const bias=(sex==='Women'?0.08:0)+(age==='40 and over'?0.05:0)+(region==='Rural'?0.06:0);P.push({sex,age,region,q,base:(q?0.63:0.40)+g()*0.12,bias})}
+  const T0=0.5;
+  const score=(p,m)=>p.base-(m==='rw'?p.bias*0.4:p.bias);
+  const stats=(L,t,m)=>{const sel=L.filter(p=>score(p,m)>=t),Q=L.filter(p=>p.q),N=L.filter(p=>!p.q);const tp=Q.filter(p=>score(p,m)>=t).length,fp=N.filter(p=>score(p,m)>=t).length;
+   return{n:L.length,sel:sel.length/L.length,rec:Q.length?tp/Q.length:0,fpr:N.length?fp/N.length:0,acc:(tp+(N.length-fp))/L.length}};
+  const solve=(L,m,key,target)=>{let b=T0,d=9;for(let t=0.2;t<=0.8;t+=0.005){const v=stats(L,t,m)[key];if(Math.abs(v-target)<d){d=Math.abs(v-target);b=t}}return b};
+  function run(){
+    const f=$('#a1feat').value,m=$('#a1mit').value;const groups=[...new Set(P.map(p=>p[f]))].sort();
+    const ref=m==='eo'?stats(P,T0,'none').rec:m==='dp'?stats(P,T0,'none').sel:null;
+    const th={};groups.forEach(G=>{const L=P.filter(p=>p[f]===G);th[G]=m==='eo'?solve(L,'none','rec',ref):m==='dp'?solve(L,'none','sel',ref):T0});
+    const mm=(m==='rw')?'rw':'none';
+    const rows=groups.map(G=>{const L=P.filter(p=>p[f]===G);return[G,stats(L,th[G],mm)]});
+    const pc=x=>(x*100).toFixed(0)+'%';
+    $('#a1rows').innerHTML=rows.map(([G,s])=>`<tr><td><b>${G}</b></td><td>${s.n}</td><td>${pc(s.sel)}</td><td>${pc(s.rec)}</td><td>${pc(s.fpr)}</td><td>${pc(s.acc)}</td></tr>`).join('');
+    const sels=rows.map(x=>x[1].sel),recs=rows.map(x=>x[1].rec);const ratio=Math.min(...sels)/Math.max(...sels),rgap=Math.max(...recs)-Math.min(...recs);
+    let tp=0,tn=0;P.forEach(p=>{const y=score(p,mm)>=th[p[f]];if(y&&p.q)tp++;if(!y&&!p.q)tn++});const acc=(tp+tn)/P.length;
+    const base=stats(P,T0,'none').acc;
+    $('#a1sum').innerHTML=`<div class="metric"><div class="l">Selection-rate ratio (lowest ÷ highest)</div><div class="v">${ratio.toFixed(2)}</div><span class="pill ${ratio>=0.8?'ok':'no'}">${ratio>=0.8?'PASSES 4/5 RULE':'FAILS 4/5 RULE'}</span></div>
+     <div class="metric"><div class="l">Recall gap between groups</div><div class="v">${(rgap*100).toFixed(0)} pts</div><span class="pill ${rgap<0.05?'ok':rgap<0.12?'mid':'no'}">${rgap<0.05?'SMALL':rgap<0.12?'MODERATE':'LARGE'}</span></div>
+     <div class="metric"><div class="l">Overall accuracy</div><div class="v">${pc(acc)}</div><div class="e">Original model: ${pc(base)}</div></div>`;
+    const msg={none:['bad','The original model selects some groups far less often, and misses more qualified people in those groups. Now pick a fix.'],
+     rw:['mid','Re-weighting the training data reduces the bias at its source and narrows the gaps without group-specific rules, but doesn’t remove them completely.'],
+     eo:['good','Each group now has its own cut-off so that qualified people are selected at the same rate (equal opportunity). Selection rates may still differ, and some regulators restrict group-specific thresholds, so check the law.'],
+     dp:['mid','Every group is now selected at the same rate (demographic parity). Notice recall and false positives may become unequal: you can’t satisfy every metric at once.']}[m];
+    $('#a1msg').innerHTML=fbx(msg[0],msg[1])+`<p class="note">In Python this is <code>MetricFrame(metrics={...}, y_true=y, y_pred=pred, sensitive_features=df["${f}"])</code>, with fixes from <code>fairlearn.postprocessing.ThresholdOptimizer</code> or <code>fairlearn.reductions</code>.</p>`;
+  }
+  $('#a1feat').onchange=run;$('#a1mit').onchange=run;run();
+})();
+
+/* SIM 2 what-if */
+(function(){
+  let ver=1;
+  const W={1:{b:-0.45,inc:0.018,hist:0.12,emi:-0.045,pin:{A:0.9,B:0,C:-1.1},g:{M:0.35,F:0},rent:0},2:{b:-0.4,inc:0.018,hist:0.10,emi:-0.045,pin:{A:0,B:0,C:0},g:{M:0,F:0},rent:0.9}};
+  const sig=z=>1/(1+Math.exp(-z));
+  const get=()=>({g:$('#w2g').value,p:$('#w2p').value,i:+$('#w2i').value,h:+$('#w2h').value,d:+$('#w2d').value,r:$('#w2r').checked});
+  function parts(a){const w=W[ver];return[['Income',w.inc*a.i],['Credit history',w.hist*a.h],['Existing EMIs',w.emi*a.d],['Pincode area',w.pin[a.p]],['Gender (via proxies)',w.g[a.g]],['On-time rent/utilities',a.r?w.rent:0]]}
+  const sc=a=>sig(W[ver].b+parts(a).reduce((s,x)=>s+x[1],0));
+  function run(){
+    const a=get();$('#w2iv').textContent=a.i+',000';$('#w2hv').textContent=a.h;$('#w2dv').textContent=a.d;
+    const s=sc(a),ok=s>=0.5;$('#w2score').textContent=(s*100).toFixed(0);$('#w2dec').innerHTML=`<span class="pill ${ok?'ok':'no'}">${ok?'APPROVED':'REJECTED'}</span> <span class="small muted">cut-off 50</span>`;
+    const P=parts(a);const mx=Math.max(1.2,...P.map(x=>Math.abs(x[1])));
+    $('#w2contrib').innerHTML=P.map(([n,v])=>`<div class="cbar"><span>${n}</span><span class="ctrack"><span class="cmid"></span><span class="cfill" style="${v>=0?'left:50%':'right:50%'};width:${Math.abs(v)/mx*50}%;background:${v>=0?'var(--good)':'var(--bad)'}"></span></span><span class="num">${v>=0?'+':''}${v.toFixed(2)}</span></div>`).join('');
+    const cf=[];[['g',{F:'Female',M:'Male'}],['p',{A:'Area A',B:'Area B',C:'Area C'}]].forEach(([k,lab])=>Object.keys(lab).forEach(val=>{if(val===a[k])return;const b={...a,[k]:val};const s2=sc(b),ok2=s2>=0.5;cf.push([`${k==='g'?'Gender':'Pincode'} → ${lab[val]}`,s2,ok2!==ok])}));
+    const flips=cf.filter(x=>x[2]).length;
+    $('#w2cf').innerHTML=`<div class="tblwrap"><table><thead><tr><th>Change only this</th><th>New score</th><th>Decision changes?</th></tr></thead><tbody>${cf.map(([n,v,f])=>`<tr><td>${n}</td><td>${(v*100).toFixed(0)}</td><td>${f?'<span class="pill no">YES: unfair</span>':'<span class="pill ok">No</span>'}</td></tr>`).join('')}</tbody></table></div>`+
+     (ver===1?(flips?fbx('bad',`Changing <b>only</b> gender or neighbourhood flips this person’s decision in ${flips} case${flips>1?'s':''}. Model v1 uses pincode, and spending patterns that track gender, as reasons. Try Model v2.`):fbx('mid','No flip for this applicant, but the contribution chart shows pincode and gender still move the score. Try an applicant near the cut-off (income around ₹50,000).')):
+      fbx('good','Model v2 drops pincode and gender proxies, and adds on-time rent and utility payments as fair alternative data. Protected traits no longer change the outcome.'));
+  }
+  ['w2g','w2p','w2i','w2h','w2d','w2r'].forEach(id=>{const e=$('#'+id);e.oninput=run;e.onchange=run});
+  $('#w2v1').onclick=()=>{ver=1;$('#w2v1').classList.add('on');$('#w2v2').classList.remove('on');run()};
+  $('#w2v2').onclick=()=>{ver=2;$('#w2v2').classList.add('on');$('#w2v1').classList.remove('on');run()};
+  run();
+})();
+
+/* SIM 3 model card builder */
+(function(){
+  const F=[['name','Model name & version','e.g. credit_limit_v3'],['owner','Owner (accountable team)','e.g. Retail Risk Analytics'],['use','Intended use','What decisions does it support, and for whom?'],['oos','Out-of-scope uses','Where must it NOT be used?'],['data','Training data','Source, dates, size, who is missing'],['metrics','Performance by subgroup','Accuracy / error rates for each group'],['fair','Fairness checks & metric chosen','Which metric, and why?'],['risks','Ethical risks & mitigations','Harms, proxies, privacy, mitigations'],['human','Human oversight & appeals','Who reviews? How do people contest?'],['monitor','Monitoring plan','What is tracked, how often, alert thresholds']];
+  const PRE={
+   fin:{name:'credit_limit_v3',owner:'Retail Credit Risk · model-risk committee sign-off',use:'Suggests initial credit limits for new card applicants in India; final limit set by underwriting rules.',oos:'Not for collections, employment or insurance decisions. Not for applicants under 21.',data:'1.2M applications 2018–2024 from bank records. Thin-file and rural applicants under-represented (8%).',metrics:'AUC overall 0.78. Women 0.76, men 0.79. Rural 0.72, urban 0.80.',fair:'Equal opportunity (approval rate among good payers) within 5 pts across gender and region. Disparate impact checked against 0.8.',risks:'Pincode removed (proxy for community). Shopping-category features capped. Reason codes given for every decision.',human:'Applicants receive the top 3 reasons and can request manual review within 30 days.',monitor:'Monthly approval and default rates by gender and region; alert if the gap exceeds 5 pts; annual independent audit.'},
+   hc:{name:'care_programme_risk_v2',owner:'Clinical AI Committee, Population Health',use:'Ranks patients for outreach to an extra-care programme; a clinician confirms enrolment.',oos:'Not for denying care, insurance pricing or triage in emergencies.',data:'EHR data 2019–2024, 210k patients across 6 hospitals. Label = number of active chronic conditions (not cost).',metrics:'Calibration checked by race, sex and age band; illness burden at the same score is equal within 5% across groups.',fair:'Calibration by group, plus equal recall among high-need patients.',risks:'Earlier cost-based label under-served Black patients; replaced. Data-access logs reviewed quarterly.',human:'Doctors can override; patients can opt out of outreach.',monitor:'Quarterly subgroup calibration; drift alerts when the patient mix changes.'},
+   mfg:{name:'ppe_detect_v4',owner:'Plant Digital & EHS (Safety) teams',use:'Detects missing safety gear and sends coaching alerts to shift supervisors.',oos:'Not for discipline, performance scoring, identity tracking or emotion analysis.',data:'180k images from 4 plants, all shifts, varied lighting, approved religious headwear included.',metrics:'False-alert rate: day 2%, night 6%, turban/headscarf wearers 9%, darker skin in low light 7%.',fair:'Equal false-positive rate across worker groups (target within 3 pts).',risks:'Faces blurred; footage deleted after 7 days; works council consulted.',human:'Supervisor confirms every alert before any action; workers can dispute.',monitor:'Weekly false-alert rate per group; retrain when lighting or cameras change.'},
+   hr:{name:'cv_rank_v1',owner:'Talent Acquisition + HR Analytics',use:'Ranks CVs for recruiter review for engineering roles.',oos:'Never auto-rejects. Not for promotion or termination decisions.',data:'40k anonymised CVs 2019–2024; names, photos, gendered words and college names masked.',metrics:'Selection rate by gender: W 31%, M 33% (ratio 0.94). By age 40+: ratio 0.88.',fair:'Demographic parity checked with the 4/5 rule, plus equal recall for qualified candidates.',risks:'Historical hiring skew; tested for proxy words (e.g. “women’s”, sports, verbs).',human:'A recruiter reviews all CVs in the shortlist band; candidates may request human review.',monitor:'Quarterly adverse-impact audit; independent annual bias audit.'}
+  };
+  $('#m3form').innerHTML=F.map(([k,l,ph])=>`<label class="sl" for="m3_${k}">${l}</label><textarea id="m3_${k}" class="filter" rows="2" placeholder="${ph}"></textarea>`).join('');
+  const val=k=>$('#m3_'+k).value.trim();
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function run(){
+    const filled=F.filter(([k])=>val(k)).length,p=Math.round(filled/F.length*100);
+    $('#m3pct').textContent=p+'%';$('#m3bar').style.width=p+'%';const l=$('#m3lbl');
+    if(p===100){l.className='pill ok';l.textContent='Ready to publish'}else if(p>=60){l.className='pill mid';l.textContent='Almost there'}else{l.className='pill no';l.textContent='Incomplete'}
+    const w=[];if(!val('metrics'))w.push('No subgroup performance: an overall number can hide bias.');if(!val('oos'))w.push('No out-of-scope uses: the model may be reused for something it wasn’t built for.');if(!val('human'))w.push('No human oversight or appeal path.');if(!val('monitor'))w.push('No monitoring plan.');
+    $('#m3warn').innerHTML=w.map(x=>`<div class="fb show mid" style="margin:6px 0;padding:8px 12px;font-size:14px">⚠ ${x}</div>`).join('');
+    $('#m3prev').innerHTML=`<div class="mc-h">MODEL CARD</div><h3 style="margin:4px 0 8px">${esc(val('name')||'Untitled model')}</h3>`+F.slice(1).map(([k,lab])=>`<div class="mc-row"><b>${lab}</b><div>${val(k)?esc(val(k)):'<span class="muted">— not yet written —</span>'}</div></div>`).join('');
+  }
+  $('#m3form').oninput=run;
+  $('#m3pre').onchange=e=>{const d=PRE[e.target.value]||{};F.forEach(([k])=>$('#m3_'+k).value=d[k]||'');run()};
+  $('#m3copy').onclick=()=>{const md=`# Model card: ${val('name')||'Untitled'}\n\n`+F.slice(1).map(([k,l])=>`## ${l}\n${val(k)||'_TBD_'}\n`).join('\n');
+    const done=()=>{$('#m3copied').textContent='Copied ✓';setTimeout(()=>$('#m3copied').textContent='',2000)};
+    try{navigator.clipboard.writeText(md).then(done,()=>{$('#m3copied').textContent='Copy not allowed here'})}catch(e){$('#m3copied').textContent='Copy not allowed here'}};
+  run();
+})();
+
+/* SIM 4 NIST risk review */
+(function(){
+  const SC={ads:{name:'Job-ad delivery optimiser',r:{F:80,P:60,T:50,S:30},tier:'Not high-risk on its own (but ad delivery for jobs, credit and housing is legally sensitive)'},
+            cv:{name:'CV screener',r:{F:85,P:50,T:60,S:30},tier:'EU AI Act: HIGH RISK (employment)'},
+            sep:{name:'Sepsis early-warning alert',r:{F:50,P:40,T:50,S:85},tier:'EU AI Act: HIGH RISK (medical device)'}};
+  const A=[['GOVERN','Name an accountable owner and review board',2,{F:5,P:5,T:10,S:5}],['GOVERN','Write an AI-use policy and risk appetite',1,{F:5,P:5,T:5,S:5}],
+   ['MAP','Map affected groups and harms with stakeholders',2,{F:15,P:5,T:5,S:10}],['MAP','Review target label and proxy features',2,{F:20,T:5}],['MAP','Data-protection impact assessment',2,{P:25}],
+   ['MEASURE','Subgroup metrics and fairness testing',3,{F:25,S:10}],['MEASURE','Red-team and stress test edge cases',2,{S:20,F:5}],['MEASURE','Explanations / reason codes',2,{T:25}],['MEASURE','Independent local validation',2,{S:20,T:5}],
+   ['MANAGE','Apply a fairness constraint or mitigation',3,{F:20}],['MANAGE','Human review and appeal path',2,{F:10,T:10,S:15}],['MANAGE','Drift and fairness monitoring with alerts',2,{F:10,S:15}],['MANAGE','Data minimisation and retention limits',1,{P:15}]];
+  const RN={F:'Fairness',P:'Privacy',T:'Transparency',S:'Safety & reliability'};const BUD=14;
+  let fn='';$('#r4acts').innerHTML=A.map((a,i)=>{const h=a[0]!==fn?`<div class="eyebrow" style="margin-top:${fn?12:0}px">${a[0]}</div>`:'';fn=a[0];return h+`<label class="chk"><input type="checkbox" data-i="${i}"><span class="small">${a[1]} <span class="pill">${a[2]} pt${a[2]>1?'s':''}</span></span></label>`}).join('');
+  function run(){
+    const sc=SC[$('#r4sc').value];const on=$$('#r4acts input').filter(c=>c.checked).map(c=>A[+c.dataset.i]);const used=on.reduce((s,a)=>s+a[2],0);
+    $$('#r4acts input').forEach(c=>{c.disabled=!c.checked&&used+A[+c.dataset.i][2]>BUD});
+    $('#r4bud').textContent=used;$('#r4budbar').style.width=(used/BUD*100)+'%';const t=$('#r4tier');t.textContent=sc.tier;t.className='pill '+(sc.tier.includes('HIGH')?'no':'mid');
+    const res={};Object.keys(RN).forEach(k=>{res[k]=Math.max(5,sc.r[k]-on.reduce((s,a)=>s+(a[3][k]||0),0))});
+    $('#r4risks').innerHTML=Object.keys(RN).map(k=>bar(RN[k],res[k],100,res[k]>=40?'var(--bad)':res[k]>=25?'var(--warn)':'var(--good)',res[k])).join('')+'<div class="small muted">Red line: 40. Lower is better.</div>';
+    const hi=Object.keys(RN).filter(k=>res[k]>=40);
+    $('#r4verdict').innerHTML=hi.length?fbx(used>=BUD?'bad':'mid',`<b>Not ready.</b> Still above the red line: ${hi.map(k=>RN[k]).join(', ')}. ${used>=BUD?'Budget used up. Swap some actions for ones that target these risks.':'Pick actions that target these risks.'}`):fbx('good',`<b>Ready for launch with monitoring.</b> All risks are below the red line using ${used} of ${BUD} points. Document these choices in the model card (Sim 3).`);
+  }
+  $('#r4acts').onchange=run;$('#r4sc').onchange=()=>{$$('#r4acts input').forEach(c=>{c.checked=false});run()};run();
+})();
+
+/* SIM 5 trade-off negotiator */
+(function(){
+  const clicks=l=>100-0.1*l-0.0008*l*l, gap=l=>30*Math.exp(-l/22)+2;
+  const MON=['Weekly report of who saw the ad, by gender','Automatic alert if the gap goes above the red line','Quarterly independent audit','Complaint channel for users and advertisers'];
+  $('#n5mon').innerHTML=MON.map((m,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"><span class="small">${m}</span></label>`).join('');
+  function run(){
+    const l=+$('#n5l').value,P=+$('#n5p').value,E=+$('#n5e').value;$('#n5lv').textContent=l;$('#n5pv').textContent=P;$('#n5ev').textContent=E;
+    const X=x=>60+x*6.1,Y1=v=>220-(v-70)*6.5,Y2=v=>220-v*6.2;
+    let ok=[];for(let x=0;x<=100;x++)if(clicks(x)>=P&&gap(x)<=E)ok.push(x);
+    let h=`<line x1="60" y1="220" x2="670" y2="220" stroke="#cfc9bd"/><text x="365" y="250" text-anchor="middle" font-size="12" fill="#5d636e">Fairness constraint strength →</text>`;
+    if(ok.length)h+=`<rect x="${X(ok[0])}" y="20" width="${Math.max(2,X(ok[ok.length-1])-X(ok[0]))}" height="200" fill="#15803d" opacity=".12"/><text x="${(X(ok[0])+X(ok[ok.length-1]))/2}" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">deal zone</text>`;
+    let p1='',p2='';for(let x=0;x<=100;x+=2){p1+=(x?'L':'M')+X(x)+','+Y1(clicks(x));p2+=(x?'L':'M')+X(x)+','+Y2(gap(x))}
+    h+=`<path d="${p1}" fill="none" stroke="#4338ca" stroke-width="3"/><path d="${p2}" fill="none" stroke="#c2410c" stroke-width="3"/>`;
+    h+=`<line x1="60" x2="670" y1="${Y1(P)}" y2="${Y1(P)}" stroke="#4338ca" stroke-dasharray="5 4"/><line x1="60" x2="670" y1="${Y2(E)}" y2="${Y2(E)}" stroke="#c2410c" stroke-dasharray="5 4"/>`;
+    h+=`<line x1="${X(l)}" x2="${X(l)}" y1="20" y2="220" stroke="#1d1f24" stroke-width="2"/><circle cx="${X(l)}" cy="${Y1(clicks(l))}" r="5" fill="#4338ca"/><circle cx="${X(l)}" cy="${Y2(gap(l))}" r="5" fill="#c2410c"/>`;
+    h+=`<text x="665" y="${Y1(clicks(100))-10}" text-anchor="end" font-size="12" font-weight="700" fill="#4338ca">Clicks (Product) ↑ better</text><text x="665" y="${Y2(gap(100))-10}" text-anchor="end" font-size="12" font-weight="700" fill="#c2410c">Gap in pts (Ethics) ↓ better</text>`;
+    $('#n5svg').innerHTML=h;
+    const c=clicks(l),gp=gap(l),pOK=c>=P,eOK=gp<=E;
+    let v;if(!ok.length)v=fbx('bad',`<b>No deal possible.</b> No setting gives clicks ≥ ${P} and a gap ≤ ${E}. One side must move its red line, or the team needs a better model (e.g. fairer features) that improves both curves.`);
+    else if(pOK&&eOK)v=fbx('good',`<b>Deal!</b> At strength ${l}: clicks ${c.toFixed(1)}, gap ${gp.toFixed(1)} pts. Both red lines are met. The deal zone runs from ${ok[0]} to ${ok[ok.length-1]}.`);
+    else v=fbx('mid',`At strength ${l}: clicks ${c.toFixed(1)} ${pOK?'✓':'✗'}, gap ${gp.toFixed(1)} pts ${eOK?'✓':'✗'}. A deal exists between ${ok[0]} and ${ok[ok.length-1]}. Move the black line into the green zone.`);
+    $('#n5out').innerHTML=v;
+    const sel=$$('#n5mon input').filter(x=>x.checked).length;
+    $('#n5plan').innerHTML=sel===4?fbx('good','Strong plan: measured, alerted, independently audited and open to complaints.'):fbx(sel>=2?'mid':'bad',`${sel} of 4 safeguards chosen. An agreement without monitoring can quietly drift back.`);
+  }
+  ['n5l','n5p','n5e'].forEach(id=>$('#'+id).oninput=run);$('#n5mon').onchange=run;run();
+})();
+
+</script>
+</body>
+</html>
